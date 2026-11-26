@@ -1,0 +1,798 @@
+{
+  "students": [
+    {
+      "id": "CA-001",
+      "name": "Kavya S.",
+      "phone": "0000000001",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-002",
+      "name": "Arjun S.",
+      "phone": "0000000002",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-003",
+      "name": "Meena S.",
+      "phone": "0000000003",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-004",
+      "name": "Karthik S.",
+      "phone": "0000000004",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-005",
+      "name": "Nila S.",
+      "phone": "0000000005",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-006",
+      "name": "Vignesh S.",
+      "phone": "0000000006",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-007",
+      "name": "Divya S.",
+      "phone": "0000000007",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-008",
+      "name": "Kishore S.",
+      "phone": "0000000008",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-009",
+      "name": "Harini S.",
+      "phone": "0000000009",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-010",
+      "name": "Naveen S.",
+      "phone": "0000000010",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-011",
+      "name": "Revathi S.",
+      "phone": "0000000011",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-012",
+      "name": "Arun S.",
+      "phone": "0000000012",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-013",
+      "name": "Janani S.",
+      "phone": "0000000013",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-014",
+      "name": "Saravanan S.",
+      "phone": "0000000014",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-015",
+      "name": "Aishwarya S.",
+      "phone": "0000000015",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-016",
+      "name": "Kavin S.",
+      "phone": "0000000016",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-017",
+      "name": "Priya S.",
+      "phone": "0000000017",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-018",
+      "name": "Surya S.",
+      "phone": "0000000018",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-019",
+      "name": "Keerthi S.",
+      "phone": "0000000019",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-020",
+      "name": "Mithun S.",
+      "phone": "0000000020",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-021",
+      "name": "Kavya R.",
+      "phone": "0000000021",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-022",
+      "name": "Arjun R.",
+      "phone": "0000000022",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-023",
+      "name": "Meena R.",
+      "phone": "0000000023",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-024",
+      "name": "Karthik R.",
+      "phone": "0000000024",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-025",
+      "name": "Nila R.",
+      "phone": "0000000025",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-026",
+      "name": "Vignesh R.",
+      "phone": "0000000026",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-027",
+      "name": "Divya R.",
+      "phone": "0000000027",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-028",
+      "name": "Kishore R.",
+      "phone": "0000000028",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-029",
+      "name": "Harini R.",
+      "phone": "0000000029",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-030",
+      "name": "Naveen R.",
+      "phone": "0000000030",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-031",
+      "name": "Revathi R.",
+      "phone": "0000000031",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-032",
+      "name": "Arun R.",
+      "phone": "0000000032",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-033",
+      "name": "Janani R.",
+      "phone": "0000000033",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-034",
+      "name": "Saravanan R.",
+      "phone": "0000000034",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-035",
+      "name": "Aishwarya R.",
+      "phone": "0000000035",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-036",
+      "name": "Kavin R.",
+      "phone": "0000000036",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-037",
+      "name": "Priya R.",
+      "phone": "0000000037",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-038",
+      "name": "Surya R.",
+      "phone": "0000000038",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-039",
+      "name": "Keerthi R.",
+      "phone": "0000000039",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-040",
+      "name": "Mithun R.",
+      "phone": "0000000040",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-041",
+      "name": "Kavya K.",
+      "phone": "0000000041",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-042",
+      "name": "Arjun K.",
+      "phone": "0000000042",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-043",
+      "name": "Meena K.",
+      "phone": "0000000043",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-044",
+      "name": "Karthik K.",
+      "phone": "0000000044",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-045",
+      "name": "Nila K.",
+      "phone": "0000000045",
+      "batch": "morning",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-046",
+      "name": "Vignesh K.",
+      "phone": "0000000046",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-047",
+      "name": "Divya K.",
+      "phone": "0000000047",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-048",
+      "name": "Kishore K.",
+      "phone": "0000000048",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-049",
+      "name": "Harini K.",
+      "phone": "0000000049",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-050",
+      "name": "Naveen K.",
+      "phone": "0000000050",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-051",
+      "name": "Revathi K.",
+      "phone": "0000000051",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-052",
+      "name": "Arun K.",
+      "phone": "0000000052",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-053",
+      "name": "Janani K.",
+      "phone": "0000000053",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-054",
+      "name": "Saravanan K.",
+      "phone": "0000000054",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-055",
+      "name": "Aishwarya K.",
+      "phone": "0000000055",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-056",
+      "name": "Kavin K.",
+      "phone": "0000000056",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-057",
+      "name": "Priya K.",
+      "phone": "0000000057",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-058",
+      "name": "Surya K.",
+      "phone": "0000000058",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-059",
+      "name": "Keerthi K.",
+      "phone": "0000000059",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-060",
+      "name": "Mithun K.",
+      "phone": "0000000060",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-061",
+      "name": "Kavya M.",
+      "phone": "0000000061",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-062",
+      "name": "Arjun M.",
+      "phone": "0000000062",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-063",
+      "name": "Meena M.",
+      "phone": "0000000063",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-064",
+      "name": "Karthik M.",
+      "phone": "0000000064",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-065",
+      "name": "Nila M.",
+      "phone": "0000000065",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-066",
+      "name": "Vignesh M.",
+      "phone": "0000000066",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-067",
+      "name": "Divya M.",
+      "phone": "0000000067",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-068",
+      "name": "Kishore M.",
+      "phone": "0000000068",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-069",
+      "name": "Harini M.",
+      "phone": "0000000069",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-070",
+      "name": "Naveen M.",
+      "phone": "0000000070",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-071",
+      "name": "Revathi M.",
+      "phone": "0000000071",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-072",
+      "name": "Arun M.",
+      "phone": "0000000072",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-073",
+      "name": "Janani M.",
+      "phone": "0000000073",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-074",
+      "name": "Saravanan M.",
+      "phone": "0000000074",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-075",
+      "name": "Aishwarya M.",
+      "phone": "0000000075",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-076",
+      "name": "Kavin M.",
+      "phone": "0000000076",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-077",
+      "name": "Priya M.",
+      "phone": "0000000077",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-078",
+      "name": "Surya M.",
+      "phone": "0000000078",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-079",
+      "name": "Keerthi M.",
+      "phone": "0000000079",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-080",
+      "name": "Mithun M.",
+      "phone": "0000000080",
+      "batch": "evening",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-081",
+      "name": "Kavya V.",
+      "phone": "0000000081",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-082",
+      "name": "Arjun V.",
+      "phone": "0000000082",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-083",
+      "name": "Meena V.",
+      "phone": "0000000083",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-084",
+      "name": "Karthik V.",
+      "phone": "0000000084",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-085",
+      "name": "Nila V.",
+      "phone": "0000000085",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-086",
+      "name": "Vignesh V.",
+      "phone": "0000000086",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-087",
+      "name": "Divya V.",
+      "phone": "0000000087",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-088",
+      "name": "Kishore V.",
+      "phone": "0000000088",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-089",
+      "name": "Harini V.",
+      "phone": "0000000089",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-090",
+      "name": "Naveen V.",
+      "phone": "0000000090",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-091",
+      "name": "Revathi V.",
+      "phone": "0000000091",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-092",
+      "name": "Arun V.",
+      "phone": "0000000092",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-093",
+      "name": "Janani V.",
+      "phone": "0000000093",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-094",
+      "name": "Saravanan V.",
+      "phone": "0000000094",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-095",
+      "name": "Aishwarya V.",
+      "phone": "0000000095",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-096",
+      "name": "Kavin V.",
+      "phone": "0000000096",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-097",
+      "name": "Priya V.",
+      "phone": "0000000097",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-098",
+      "name": "Surya V.",
+      "phone": "0000000098",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-099",
+      "name": "Keerthi V.",
+      "phone": "0000000099",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    },
+    {
+      "id": "CA-100",
+      "name": "Mithun V.",
+      "phone": "0000000100",
+      "batch": "",
+      "course": "TNPSC Group IV"
+    }
+  ],
+  "batches": [
+    {
+      "id": "morning",
+      "name": "Morning Batch",
+      "course": "TNPSC Group IV",
+      "faculty": "Faculty"
+    },
+    {
+      "id": "evening",
+      "name": "Evening Batch",
+      "course": "TNPSC Group IV",
+      "faculty": "Faculty"
+    }
+  ],
+  "materials": [
+    {
+      "id": "0-morning",
+      "title": "Constitution revision notes",
+      "subject": "Indian Polity",
+      "type": "Notes",
+      "batch": "morning",
+      "url": "assets/Group-IV-1.pdf",
+      "size": 1854,
+      "date": "2026-11-18"
+    },
+    {
+      "id": "0-evening",
+      "title": "Constitution revision notes",
+      "subject": "Indian Polity",
+      "type": "Notes",
+      "batch": "evening",
+      "url": "assets/Group-IV-1.pdf",
+      "size": 1854,
+      "date": "2026-11-18"
+    },
+    {
+      "id": "1-morning",
+      "title": "Percentages practice paper",
+      "subject": "Aptitude",
+      "type": "Question papers",
+      "batch": "morning",
+      "url": "assets/Group-IV-2.pdf",
+      "size": 1817,
+      "date": "2026-11-19"
+    },
+    {
+      "id": "2-morning",
+      "title": "Science self-test",
+      "subject": "General Science",
+      "type": "Test materials",
+      "batch": "morning",
+      "url": "assets/Group-IV-3.pdf",
+      "size": 1832,
+      "date": "2026-11-20"
+    },
+    {
+      "id": "2-evening",
+      "title": "Science self-test",
+      "subject": "General Science",
+      "type": "Test materials",
+      "batch": "evening",
+      "url": "assets/Group-IV-3.pdf",
+      "size": 1832,
+      "date": "2026-11-20"
+    },
+    {
+      "id": "3-evening",
+      "title": "Map reading notes",
+      "subject": "Geography",
+      "type": "Notes",
+      "batch": "evening",
+      "url": "assets/Group-IV-4.pdf",
+      "size": 1842,
+      "date": "2026-11-21"
+    },
+    {
+      "id": "video-morning",
+      "title": "Aptitude: percentage shortcut",
+      "subject": "Aptitude",
+      "type": "Videos",
+      "batch": "morning",
+      "url": "assets/percentage-lesson.mp4",
+      "date": "2026-11-22"
+    },
+    {
+      "id": "video-evening",
+      "title": "Aptitude: percentage shortcut",
+      "subject": "Aptitude",
+      "type": "Videos",
+      "batch": "evening",
+      "url": "assets/percentage-lesson.mp4",
+      "date": "2026-11-22"
+    }
+  ]
+}
