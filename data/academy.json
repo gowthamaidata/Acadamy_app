@@ -778,20 +778,20 @@
     },
     {
       "id": "video-morning",
-      "title": "Aptitude: percentage shortcut",
+      "title": "Taking percentages · Khan Academy",
       "subject": "Aptitude",
       "type": "Videos",
       "batch": "morning",
-      "url": "assets/percentage-lesson.mp4",
+      "url": "https://www.youtube.com/watch?v=_SpE4hQ8D_o",
       "date": "2026-11-22"
     },
     {
       "id": "video-evening",
-      "title": "Aptitude: percentage shortcut",
+      "title": "Taking percentages · Khan Academy",
       "subject": "Aptitude",
       "type": "Videos",
       "batch": "evening",
-      "url": "assets/percentage-lesson.mp4",
+      "url": "https://www.youtube.com/watch?v=_SpE4hQ8D_o",
       "date": "2026-11-22"
     }
   ]

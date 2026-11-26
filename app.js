@@ -17,7 +17,14 @@ const batchOptions = selected => options(data.batches.map(b=>[b.id,b.name]),sele
 const empty = msg => `<p class="empty">${esc(msg)}</p>`;
 function loadData() {
   const raw = localStorage.getItem(storeKey);
-  return raw ? JSON.parse(raw) : structuredClone(seed);
+  const saved = raw ? JSON.parse(raw) : structuredClone(seed);
+  for (const item of saved.materials) {
+    if (item.url === 'assets/percentage-lesson.mp4') {
+      const replacement = seed.materials.find(sample => sample.id === item.id);
+      if (replacement) Object.assign(item, {url:replacement.url, title:replacement.title});
+    }
+  }
+  return saved;
 }
 function save(change) {
   const next = loadData();
@@ -69,15 +76,24 @@ function batchesScreen() {
   const students=data.students.filter(s=>s.batch===batch.id);
   content.innerHTML=`${button('← All batches','batch','')}<div class="panel" style="margin-top:16px"><div class="heading"><div><small class="tag">Batch workspace</small><h2>${esc(batch.name)}</h2><p class="muted">${students.length} enrolled · ${esc(batch.faculty)}</p></div>${button('Add material','publish',batch.id,true)}</div><h3>Study materials</h3>${materialRows(data.materials.filter(m=>m.batch===batch.id))}${role==='Office Admin'?`<details><summary>Student roster (${students.length})</summary>${students.map(s=>`<div class="row"><span>${esc(s.name)} · ${esc(s.id)}</span>${button('Edit','edit',s.id)}</div>`).join('')}</details>`:''}</div>`;
 }
-function allowedURL(value) {
-  if(seed.materials.some(m=>m.url===value)) return true;
-  try { return new URL(value).protocol==='https:'; } catch { return false; }
+function youtubeLink(value) {
+  let url;
+  try { url = new URL(value); } catch { return ''; }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return '';
+  const parts = url.pathname.split('/').filter(Boolean);
+  let id;
+  if (url.hostname === 'youtu.be' && parts.length === 1) id = parts[0];
+  if (['www.youtube.com','youtube.com','m.youtube.com'].includes(url.hostname)) {
+    if (url.pathname === '/watch') id = url.searchParams.get('v');
+    if (parts.length === 2 && ['shorts','live','embed'].includes(parts[0])) id = parts[1];
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? url.href : '';
 }
 function materialRows(items) {
   return items.length?[...items].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>{
     const video=m.type==='Videos';
-    const valid=allowedURL(m.url)||(!video && /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(m.url));
-    return `<article class="row"><div><small class="tag">${esc(m.type)} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div>${valid?`<a class="button" href="${esc(m.url)}" ${video?'target="_blank" rel="noopener noreferrer"':`download="${esc('Group-IV-'+m.title.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.pdf')}"`}>${video?'Watch video ↗':'Download PDF ↓'}</a>`:''}</article>`;
+    const valid=video ? youtubeLink(m.url) : seed.materials.some(item=>item.type !== 'Videos' && item.url===m.url) || ( /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(m.url));
+    return `<article class="row"><div><small class="tag">${esc(m.type)} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div>${valid?`<a class="button" href="${esc(m.url)}" ${video?'target="_blank" rel="noopener noreferrer"':`download="${esc('Group-IV-'+m.title.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.pdf')}"`}>${video?'Watch on YouTube ↗':'Download PDF ↓'}</a>`:video?'<small class="meta">YouTube link required</small>':''}</article>`;
   }).join(''):empty('No materials here yet.');
 }
 function materialsScreen() {
@@ -86,7 +102,7 @@ function materialsScreen() {
 }
 function materialResults() {
   const batch=role==='Student'?findStudent(person)?.batch:batchFilter;
-  document.querySelector('#results').innerHTML=materialRows(data.materials.filter(m=>(role==='Student'?m.batch===batch:!batch||m.batch===batch)&&(!typeFilter||m.type===typeFilter)&&(m.title+' '+m.subject).toLowerCase().includes(query.trim().toLowerCase())));
+  document.querySelector('#results').innerHTML=materialRows(data.materials.filter(m=>(role==='Student'?Boolean(batch) && m.batch===batch:!batch||m.batch===batch)&&(!typeFilter||m.type===typeFilter)&&(m.title+' '+m.subject).toLowerCase().includes(query.trim().toLowerCase())));
 }
 function modal(title, fields, action, submit) {
   form.innerHTML=`<h2>${esc(title)}</h2>${fields}<p class="error" role="alert"></p><div class="buttons" style="margin-top:18px"><button class="primary" type="submit">${esc(action)}</button>${button('Cancel','cancel')}</div>`;
@@ -123,7 +139,8 @@ function publish(id){
   modal('Add study material',`<label>Publish to batch<select name="batch">${batchOptions(id)}</select></label>${textField('Title','title')}${textField('Subject','subject')}<label>Material type<select name="type">${options(types.map(t=>[t,t]),'Notes')}</select></label><div id="source"></div>`,'Publish material',async fd=>{
     const material={id:crypto.randomUUID(),date:new Date().toISOString(),title:requiredText(fd,'title'),subject:requiredText(fd,'subject'),batch:fd.get('batch'),type:fd.get('type')};
     if(material.type==='Videos'){
-      material.url=requiredText(fd,'url');if(!allowedURL(material.url))throw Error('Use an HTTPS video link.');
+      material.url=youtubeLink(requiredText(fd,'url'));
+      if (!material.url) throw Error('Paste a YouTube video link, for example https://youtu.be/VIDEO_ID.');
     }else{
       const file=fd.get('file');if(file.size>1.5*1024*1024)throw Error('Choose a PDF under 1.5 MB.');
       if(!(await file.slice(0,5).text()).startsWith('%PDF-'))throw Error('Please choose a valid PDF file.');
@@ -132,7 +149,7 @@ function publish(id){
     }
     save(next=>next.materials.unshift(material));tell('Published to '+batchName(material.batch));
   });
-  const source=()=>{form.querySelector('#source').innerHTML=form.elements.type.value==='Videos'?textField('Video link (HTTPS)','url','','type="url" maxlength="2048"'):'<label>PDF file (up to 1.5 MB)<input required type="file" name="file" accept=".pdf,application/pdf"></label>';};source();form.elements.type.onchange=source;
+  const source=()=>{form.querySelector('#source').innerHTML=form.elements.type.value==='Videos'?'<label>YouTube video link<input type="url" name="url" placeholder="https://youtu.be/…" required maxlength="2048"></label>':'<label>PDF file (up to 1.5 MB)<input required type="file" name="file" accept=".pdf,application/pdf"></label>';};source();form.elements.type.onchange=source;
 }
 document.addEventListener('click',e=>{
   const target=e.target.closest('[data-action]');if(!target)return;
