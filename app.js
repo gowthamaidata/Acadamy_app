@@ -216,8 +216,6 @@ function dashboard(){
  const greetings=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
  const alerts=attendanceAlerts(day,groups);
  const scope=new Set(groups.map(b=>b.id));
- const activity=[...data.materials.filter(m=>scope.has(m.batch)&&m.date.slice(0,10)<=day).map(m=>({date:m.date,title:m.title,detail:batchName(m.batch)+' · '+translate(m.type),icon:'Materials',page:'Materials',batch:m.batch})),
- ...Object.entries(data.registers||{}).filter(([date])=>date<=day).flatMap(([date,items])=>Object.entries(items).filter(([id])=>scope.has(id)).map(([id,r])=>({date:r.time||date,title:batchName(id)+(navLocale==='ta'?' · பதிவு சமர்ப்பிக்கப்பட்டது':' register submitted'),detail:r.author,icon:'Attendance',page:'Attendance',batch:id})))].sort((a,b)=>b.date.localeCompare(a.date));
  function task(name,title,detail,action,id=''){return `<button class="task" data-action="${action}" data-id="${esc(id)}"><span class="task-icon ${name}">${icon(name)}</span><span><strong>${esc(translate(title))}</strong><small>${esc(detail)}</small></span>${icon('chevron',16)}</button>`;}
  const pending=groups.filter(b=>!data.registers?.[day]?.[b.id]);
  let tasks=[];
@@ -240,12 +238,12 @@ function dashboard(){
  <div class="attendance-metric"><div class="donut" style="--percent:${stats.rate||0}%" aria-hidden="true"><span>${icon('Attendance',26)}</span></div><div><small class="kicker">${translate("ATTENDANCE RATE")}</small><div class="metric-value">${stats.rate??'—'}${stats.rate!==null?'<small>%</small>':''}</div><div class="pills"><span class="pill present">${stats.present} ${translate('present')}</span>${stats.late?`<span class="pill late">${stats.late} ${translate('late')}</span>`:''}<span class="pill absent">${stats.absent} ${translate('absent')}</span></div></div></div>
  <div class="progress-foot"><span>${translate("Batch registers")}</span><progress aria-label="${translate("Submitted batch registers")}" value="${counted}" max="${groups.length||1}"></progress><b>${counted}/${groups.length} ${translate('submitted')}</b></div></section>
  <section class="attention"><h2 class="section-cap">${icon('spark',15)} ${translate("Needs your attention")}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>
- <div class="dashboard-grid"><section class="surface">${panelTitle('Batches',role==='Student'?'My batch':'Batch overview',dateText(day))}<div class="heat-grid">${groups.map(b=>{
+ <div class="dashboard-grid ${role==='Correspondent'?'':'single'}"><section class="surface">${panelTitle('Batches',role==='Student'?'My batch':'Batch overview',dateText(day))}<div class="heat-grid">${groups.map(b=>{
  const r=attendanceStats(rows.filter(s=>s.batch===b.id)),submitted=!!data.registers?.[day]?.[b.id];
  return `<button class="heat ${r.rate===null?'pending':r.rate>=90?'mint':'amber'}" data-action="batchInsight" data-id="${esc(b.id)}"><span><strong>${esc(b.name)}</strong><b>${r.rate===null?'—':r.rate+'%'}</b></span><small>${r.total?`${r.present+r.late}/${r.total} ${translate('in class')}`:translate('Awaiting register')} · ${translate(submitted?'Submitted':'Pending')}</small></button>`;
  }).join('')}</div></section>
  ${role==='Correspondent'?correspondentFollowUp(alerts):''}
- <section class="surface">${panelTitle('clock','Recent activity','Registers and learning materials')}${activity.slice(0,4).map(a=>`<button class="activity-row" data-action="activity" data-id="${a.page}" data-batch="${esc(a.batch)}" data-date="${esc(a.date.slice(0,10))}"><span class="timeline-dot"></span><span><strong>${esc(a.title)}</strong><small>${esc(a.detail)} · ${dateText(a.date.slice(0,10))}</small></span></button>`).join('')||`<p class="empty">${translate("No activity yet.")}</p>`}</section>
+
  ${role==='Correspondent'?correspondentWeek(week):''}
  <section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${managesCampus()?button('Add achievement','achievement'):''}</div></section></div></div>`;
 }
@@ -514,7 +512,6 @@ document.addEventListener('click',e=>{
     case 'pickDay':dashboardDay=id;render();document.querySelector('.summary-card')?.scrollIntoView({block:'start'});break;
     case 'openRegister':navigate('Attendance',id,dashboardDay);break;
     case 'batchInsight':if(!scopeGroups().some(b=>b.id===id))break;if(menus[role].includes('Attendance'))navigate('Attendance',id,dashboardDay);else navigate('Batches',id);break;
-    case 'activity':if(id==='Attendance' && !menus[role].includes(id))navigate('Batches',target.dataset.batch);else navigate(id,target.dataset.batch,target.dataset.date);break;
     case 'jumpMaterial':navigate('Materials',target.dataset.batch);query=id;materialsScreen();break;
     case 'enquiries':navigate('Students');status='Enquiry';studentsScreen();break;
     case 'allAlerts':sheet('Attendance follow-up',attendanceAlerts(dashboardDay||today(),scopeGroups()).map(alertRow).join(''));break;
