@@ -115,7 +115,7 @@ const roleHints={Correspondent:'Academy oversight',Faculty:'Teaching & registers
 const navShort={Home:'Dashboard',Students:'Students',Batches:'Batches',Materials:'Library',Attendance:'Attendance'};
 const demoNames={Correspondent:'Revathi S.','Office Admin':'Priya K.'};
 const accessRoles=['Correspondent','Office Admin','Faculty','Student'];
-let loginChoice='Correspondent', dashboardDay='', theme=localStorage.getItem('academy-appearance')||'system';
+let loginChoice='Correspondent', dashboardDay='', theme=localStorage.getItem('academy-appearance')||'light';
 let navLocale=localStorage.getItem('academy-menu-language')||'en';
 const translate = key => navLocale==='ta' ? (ta[key] || key) : key;
 const menuText=k=>navLocale==='ta'?tamil[k]:navShort[k];
@@ -205,6 +205,8 @@ function attendanceAlerts(day,groups){
 function panelTitle(name,title,detail=''){
  return `<div class="block-title"><span class="icon-tile">${icon(name)}</span><div><h2>${translate(title)}</h2>${detail?`<small>${translate(detail)}</small>`:''}</div></div>`;
 }
+function correspondentFollowUp(alerts){return `<section class="surface">${panelTitle('trend','Attendance follow-up','Below 75% of marked sessions · last 7 days')}${alerts.length?alerts.slice(0,3).map(a=>alertRow(a)).join('')+(alerts.length>3?`<button class="text-btn" data-action="allAlerts">${navLocale==='ta'?`அனைத்து ${alerts.length} மாணவர்களையும் பார்க்க`:`View all ${alerts.length} students`} ${icon('arrow',14)}</button>`:''):`<p class="empty">${translate("No students below 75% in the recorded sessions.")}</p>`}</section>`;}
+function correspondentWeek(week){return `<section class="surface">${panelTitle('trend','Seven-day attendance','Select a day to explore its registers')}<div class="trend-week">${week}</div></section>`;}
 function dashboard(){
  const day=dashboardDay||today(), groups=scopeGroups();
  const rows=attendanceRows(day,''),stats=attendanceStats(rows);
@@ -242,9 +244,9 @@ function dashboard(){
  const r=attendanceStats(rows.filter(s=>s.batch===b.id)),submitted=!!data.registers?.[day]?.[b.id];
  return `<button class="heat ${r.rate===null?'pending':r.rate>=90?'mint':'amber'}" data-action="batchInsight" data-id="${esc(b.id)}"><span><strong>${esc(b.name)}</strong><b>${r.rate===null?'—':r.rate+'%'}</b></span><small>${r.total?`${r.present+r.late}/${r.total} ${translate('in class')}`:translate('Awaiting register')} · ${translate(submitted?'Submitted':'Pending')}</small></button>`;
  }).join('')}</div></section>
- <section class="surface">${panelTitle('trend',role==='Student'?'My attendance trend':'Attendance follow-up','Below 75% of marked sessions · last 7 days')}${alerts.length?alerts.slice(0,3).map(a=>alertRow(a)).join('')+(alerts.length>3?`<button class="text-btn" data-action="allAlerts">${navLocale==='ta'?`அனைத்து ${alerts.length} மாணவர்களையும் பார்க்க`:`View all ${alerts.length} students`} ${icon('arrow',14)}</button>`:''):`<p class="empty">${translate("No students below 75% in the recorded sessions.")}</p>`}</section>
+ ${role==='Correspondent'?correspondentFollowUp(alerts):''}
  <section class="surface">${panelTitle('clock','Recent activity','Registers and learning materials')}${activity.slice(0,4).map(a=>`<button class="activity-row" data-action="activity" data-id="${a.page}" data-batch="${esc(a.batch)}" data-date="${esc(a.date.slice(0,10))}"><span class="timeline-dot"></span><span><strong>${esc(a.title)}</strong><small>${esc(a.detail)} · ${dateText(a.date.slice(0,10))}</small></span></button>`).join('')||`<p class="empty">${translate("No activity yet.")}</p>`}</section>
- <section class="surface">${panelTitle('trend','Seven-day attendance','Select a day to explore its registers')}<div class="trend-week">${week}</div></section>
+ ${role==='Correspondent'?correspondentWeek(week):''}
  <section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${managesCampus()?button('Add achievement','achievement'):''}</div></section></div></div>`;
 }
 function alertRow(a){return `<button data-action="history" data-id="${esc(a.id)}" class="alert-row"><span><strong>${esc(a.student.name)}</strong><small>${esc(a.id)} · ${a.attended}/${a.total} ${navLocale==='ta'?'வருகை':'attended'}</small></span><span><b>${a.pct}%</b><progress value="${a.pct}" max="100" aria-label="${translate("Attendance rate")}"></progress></span>${icon('chevron',14)}</button>`;}
@@ -254,15 +256,30 @@ function sheet(title,body){
  form.innerHTML=`<div class="sheet-title"><h2>${esc(translate(title))}</h2>${button('Close','cancel')}</div>${body}`;
  dialog.showModal();
 }
+function closeDrawer(){
+ document.querySelector('#campus-drawer')?.remove();
+ document.body.classList.remove('drawer-open');
+}
+function openDrawer(){
+ if(!role)return;
+ closeDrawer();
+ const items=menus[role].map(k=>`<button type="button" data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}>${icon(k,21)}<span>${esc(menuText(k))}</span></button>`).join('');
+ document.body.insertAdjacentHTML('beforeend',`<div id="campus-drawer" class="drawer-shell"><button class="drawer-backdrop" data-action="closeDrawer" aria-label="${translate('Close')}"></button><nav class="drawer-panel" aria-label="${translate('Main navigation')}"><div class="drawer-top"><span class="drawer-logo">${icon('book',24)}</span><div><strong>Chanakya’s</strong><small>TNPSC Group IV</small></div><button class="drawer-close" data-action="closeDrawer" aria-label="${translate('Close')}">×</button></div><span class="drawer-demo">${translate('Demo workspace')}</span><small class="drawer-section">${translate('Main navigation')}</small><div class="drawer-links">${items}</div><div class="drawer-bottom"><button data-action="settings">${icon('settings',20)}<span>${translate('Settings')}</span></button><button data-action="switch">${icon('logout',20)}<span>${translate('Switch role')}</span></button><div class="drawer-user"><span>${esc((person||demoNames[role]||role).slice(0,2).toUpperCase())}</span><div><strong>${esc(person||demoNames[role]||role)}</strong><small>${esc(translate(role))}</small></div></div></div></nav></div>`);
+ document.body.classList.add('drawer-open');
+ document.querySelector('.drawer-close')?.focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#campus-drawer'))closeDrawer();});
 function navigate(pageName,batch='',day=''){
  if(!menus[role]?.includes(pageName))return;
  if(dialog.open)dialog.close();
+ closeDrawer();
  view=pageName;editingRegister=false;page=0;query='';status='';typeFilter='';batchFilter='';attendanceFilter='';rosterQuery='';
  selectedBatch=(pageName==='Batches'||pageName==='Attendance')?batch:'';
  registerDate=day||today();if(pageName==='Materials')batchFilter=batch;
  render();window.scrollTo(0,0);
 }
 function render(){
+ closeDrawer();
  setChrome();
  if(!role){app.innerHTML=loginScreen();return;}
  const active=menus[role];
@@ -484,14 +501,15 @@ document.addEventListener('click',e=>{
   const id=target.dataset.id||'';
   switch(target.dataset.action){
     case 'cancel':dialog.close();break;
-    case 'switch':if(dialog.open)dialog.close();enter('');window.scrollTo(0,0);break;
+    case 'switch':closeDrawer();if(dialog.open)dialog.close();enter('');window.scrollTo(0,0);break;
     case 'chooseRole': if(accessRoles.includes(id)){loginChoice=id;render();document.querySelector('[data-action="chooseRole"][aria-pressed="true"]')?.focus();}break;
     case 'signin': if(!role)enter(loginChoice,document.querySelector('#loginPerson')?.value||'');break;
     case 'language':setLanguage(id);break;
     case 'theme':setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');break;
     case 'setTheme':setTheme(id);break;
-    case 'settings':showSettings();break;
-    case 'drawer':sheet('Campus menu',`<div class="jump-items">${menus[role].map(k=>`<button type="button" data-action="nav" data-id="${k}">${icon(k)} ${esc(menuText(k))}</button>`).join('')}${button('Switch role','switch')}</div>`);break;
+    case 'settings':closeDrawer();showSettings();break;
+    case 'drawer':openDrawer();break;
+    case 'closeDrawer':closeDrawer();break;
     case 'jump':sheet(translate('Search workspace'),`<label>${translate("Page or resource")}<input id="jumpQuery" autofocus placeholder="${translate("Search pages and study materials")}"></label><div class="jump-items" id="jumpList"></div>`);drawJump('');break;
     case 'pickDay':dashboardDay=id;render();document.querySelector('.summary-card')?.scrollIntoView({block:'start'});break;
     case 'openRegister':navigate('Attendance',id,dashboardDay);break;
