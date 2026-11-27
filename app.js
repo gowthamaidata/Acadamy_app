@@ -207,6 +207,7 @@ function panelTitle(name,title,detail=''){
 }
 function correspondentFollowUp(alerts){return `<section class="surface">${panelTitle('trend','Attendance follow-up','Below 75% of marked sessions · last 7 days')}${alerts.length?alerts.slice(0,3).map(a=>alertRow(a)).join('')+(alerts.length>3?`<button class="text-btn" data-action="allAlerts">${navLocale==='ta'?`அனைத்து ${alerts.length} மாணவர்களையும் பார்க்க`:`View all ${alerts.length} students`} ${icon('arrow',14)}</button>`:''):`<p class="empty">${translate("No students below 75% in the recorded sessions.")}</p>`}</section>`;}
 function correspondentWeek(week){return `<section class="surface">${panelTitle('trend','Seven-day attendance','Select a day to explore its registers')}<div class="trend-week">${week}</div></section>`;}
+function academyAboutCard(){return `<section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${button('Add achievement','achievement')}</div></section>`;}
 function dashboard(){
  const day=dashboardDay||today(), groups=scopeGroups();
  const rows=attendanceRows(day,''),stats=attendanceStats(rows);
@@ -245,7 +246,7 @@ function dashboard(){
  ${role==='Correspondent'?correspondentFollowUp(alerts):''}
 
  ${role==='Correspondent'?correspondentWeek(week):''}
- <section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${managesCampus()?button('Add achievement','achievement'):''}</div></section></div></div>`;
+ ${role==='Correspondent'?academyAboutCard():''}</div></div>`;
 }
 function alertRow(a){return `<button data-action="history" data-id="${esc(a.id)}" class="alert-row"><span><strong>${esc(a.student.name)}</strong><small>${esc(a.id)} · ${a.attended}/${a.total} ${navLocale==='ta'?'வருகை':'attended'}</small></span><span><b>${a.pct}%</b><progress value="${a.pct}" max="100" aria-label="${translate("Attendance rate")}"></progress></span>${icon('chevron',14)}</button>`;}
 function sheet(title,body){
@@ -530,7 +531,7 @@ document.addEventListener('click',e=>{
     case 'fill': fillRegister();break;
     case 'submitRegister': submitRegister();break;
     case 'editRegister': if(canMark()&&selectedBatch){editingRegister=true;attendanceScreen();}break;
-    case 'achievement':if(managesCampus())modal('Add achievement',textField('Achievement','title')+textField('Student or milestone details','detail'),'Publish achievement',fd=>save(next=>(next.achievements=next.achievements||[]).unshift({title:requiredText(fd,'title'),detail:requiredText(fd,'detail')})));break;
+    case 'achievement':if(role==='Correspondent')modal('Add achievement',textField('Achievement','title')+textField('Student or milestone details','detail'),'Publish achievement',fd=>save(next=>(next.achievements=next.achievements||[]).unshift({title:requiredText(fd,'title'),detail:requiredText(fd,'detail')})));break;
     case 'publish':if(canPublish())publish(id);break;
     case 'next':page++;studentResults();break;
     case 'prev':page--;studentResults();break;
