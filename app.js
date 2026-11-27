@@ -1,3 +1,4 @@
+import {ta} from './ta.js';
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const form = document.querySelector('#form');
@@ -38,15 +39,15 @@ let registerDate=today(), attendanceFilter='';
 let noticeTimer;
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const button = (label, action, value='', primary=false) => `<button type="button" data-action="${action}" data-id="${esc(value)}" class="${primary?'primary':''}">${esc(label)}</button>`;
-const options = (pairs, selected) => pairs.map(([id,label]) => `<option value="${esc(id)}" ${id===selected?'selected':''}>${esc(label)}</option>`).join('');
-const batchName = id => data.batches.find(b => b.id===id)?.name || 'Awaiting admission';
+const button = (label, action, value='', primary=false) => `<button type="button" data-action="${action}" data-id="${esc(value)}" class="${primary?'primary':''}">${esc(translate(label))}</button>`;
+const options = (pairs, selected) => pairs.map(([id,label]) => `<option value="${esc(id)}" ${id===selected?'selected':''}>${esc(translate(label))}</option>`).join('');
+const batchName = id => data.batches.find(b => b.id===id)?.name || translate('Awaiting admission');
 const findStudent = id => data.students.find(s => s.id===id);
 const batchOptions = selected => options(scopedBatches().map(b=>[b.id,b.name]),selected);
-const empty = msg => `<p class="empty">${esc(msg)}</p>`;
+const empty = msg => `<p class="empty">${esc(translate(msg))}</p>`;
 function loadData() {
   const raw = localStorage.getItem(storeKey);
-  const saved = raw ? JSON.parse(raw) : structuredClone(seed);
+  const saved = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(seed));
   for (const item of saved.materials) {
     if (item.url === 'assets/percentage-lesson.mp4') {
       const replacement = seed.materials.find(sample => sample.id === item.id);
@@ -63,7 +64,7 @@ function save(change) {
 }
 function tell(message) {
   const notice = document.querySelector('#notice');
-  notice.textContent = message;
+  notice.textContent = translate(message);
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(()=>notice.textContent='',3000);
 }
@@ -71,7 +72,7 @@ function enter(nextRole, id='') {
   role=nextRole; person=id; selectedBatch=''; page=0; query=''; status=''; batchFilter=''; typeFilter='';
   if(role==='Faculty' && !mentors.includes(person)) person=mentors[0];
   registerDrafts.clear(); editingRegister=false; rosterQuery='';
-  view=role==='Faculty'?'Attendance':'Home';registerDate=today();attendanceFilter='';
+  view=role==='Faculty'?'Attendance':'Home';dashboardDay=today();registerDate=today();attendanceFilter='';
   sessionStorage.setItem(storeKey,JSON.stringify({role,person}));
   render();
 }
@@ -82,33 +83,197 @@ function pageTitle(id){
  if(id==='Attendance'&&role==='Student')return 'My attendance';
  return labels[id];
 }
-function academyHero(){
- return `<section class="welcome"><div class="hero-copy"><div class="eyebrow">Villupuram &nbsp; / &nbsp; விழுப்புரம்</div><h1>Chanakya’s<br><em>IAS Academy</em></h1><p>TNPSC Group IV preparation, from the first class to the next practice paper.</p></div></section>`;
+const iconPaths = {
+  book:'M3 5.5c3.4-1.2 6.4-.6 9 1.3 2.6-1.9 5.6-2.5 9-1.3v13c-3.2-.9-6.2-.5-9 1.3-2.8-1.8-5.8-2.2-9-1.3z M12 7v12',
+  Home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  Attendance:'M3.5 6h17v15h-17z M7 3v5 M17 3v5 M4 11h16 M8.5 15.5l2 2 4.5-4.5',
+  Materials:'M4 4h5v16H4z M9 4h5v16H9 M15 6l4-1 3 14-4 1z',
+  Batches:'M2 8l10-5 10 5-10 5z M6 11v5q6 5 12 0v-5 M22 8v7',
+  Students:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21v-2q0-5 6-5t6 5v2 M18 6v8 M14 10h8',
+  Correspondent:'M4 21h16 M6 18v-7h3v7 M11 18V4h3v14 M16 18v-9h3v9',
+  trend:'M3 17l6-6 4 4 8-10 M16 5h5v5', clock:'M12 3a9 9 0 1 0 .01 0 M12 7v5l3 2',
+  arrow:'M5 12h14 M14 7l5 5-5 5', chevron:'M9 5l7 7-7 7', down:'M6 9l6 6 6-6',
+  search:'M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5',
+  menu:'M4 6h16 M4 12h16 M4 18h16', more:'M4 12h.1 M12 12h.1 M20 12h.1',
+  moon:'M19.5 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11 11.5z',
+  sun:'M12 8a4 4 0 1 0 .1 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5',
+  check:'M4 12l5 5L20 6', logout:'M10 4H4v16h6 M9 12h12 M17 8l4 4-4 4',
+  bell:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5z M10 20q2 2 4 0',
+  spark:'M12 2l2.3 6.8L21 11l-6.7 2.2L12 20l-2.3-6.8L3 11l6.7-2.2z',
+  flag:'M5 21V4 M5 5c5-5 9 4 15 0v9c-6 4-10-5-15 0',
+  target:'M12 3a9 9 0 1 0 .1 0 M12 7a5 5 0 1 0 .1 0 M12 11a1 1 0 1 0 .1 0',
+  calendar:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16',
+  person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2c0-7 16-7 16 0v2',
+  settings:'M9.8 3h4.4l.6 2.3 2 .9 2.1-.9 2.1 3.6-1.6 1.7v2.8l1.6 1.7-2.1 3.6-2.1-.9-2 .9-.6 2.3H9.8l-.6-2.3-2-.9-2.1.9L3 15.5l1.6-1.7V11L3 9.3l2.1-3.6 2.1.9 2-.9z M12 9a3 3 0 1 0 .01 0',
+  shield:'M12 2l8 4v6c0 4-4 8-8 10-4-2-8-6-8-10V6z M8.5 12l2.5 2.5 4.5-5'
+};
+function icon(name,size=20) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name==='more'?3.8:1.7}" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[name] || iconPaths.book}"/></svg>`;
 }
-function homeScreen(){
- const batches=scopedBatches();
- const ids=new Set(batches.map(b=>b.id));
- const enrolled=data.students.filter(s=>ids.has(s.batch));
- const myBatch=findStudent(person)?.batch;
- const stats=role==='Student'?[[batchName(myBatch),'My batch'],[data.materials.filter(m=>m.batch===myBatch).length,'Batch resources']]:[[enrolled.length,'Enrolled students'],[batches.length,'Teaching batches'],[data.materials.filter(m=>ids.has(m.batch)).length,'Learning resources']];
- const primaryPage={Faculty:'Attendance',Student:'Materials','Office Admin':'Students',Correspondent:'Attendance'}[role];
- const milestones=data.achievements||[];
- const cover=milestones.length?milestones.map(a=>`<div class="milestone"><span class="medal" aria-hidden="true">✦</span><div><h3>${esc(a.title)}</h3><p>${esc(a.detail)}</p></div></div>`).join(''):`<div class="milestone"><span class="medal" aria-hidden="true">✦</span><div><h3>Group IV study collection</h3><p>The demo library brings together notes, question papers, tests and video lessons.</p></div></div>`;
- return `${academyHero()}<div class="tiles home-stats">${stats.map(([v,l])=>`<div><strong>${esc(v)}</strong><small>${l}</small></div>`).join('')}</div>
- <section class="panel"><div class="heading inner"><h2>${role==='Correspondent'?'Today’s attendance':roleInfo[role][0]}</h2>${button(pageTitle(primaryPage)+' →','nav',primaryPage,true)}</div>${role==='Correspondent'?countsMarkup(attendanceRows(today(),'')):`<p class="muted">${roleInfo[role][1]}</p>`}</section>
- <section class="grid stories"><article class="card"><small class="tag">About us</small><h2>A place to prepare</h2><p>At our Villupuram campus, TNPSC Group IV aspirants study together in faculty-led batches.</p></article><article class="card"><small class="tag">Our mission</small><h2>Practice with purpose</h2><p>Connect each lesson with revision notes and practice questions that students can revisit at home.</p></article><article class="card"><small class="tag">Our vision</small><h2>Paths to public service</h2><p>Help local aspirants build the confidence and knowledge to serve their communities.</p></article></section>
- <section class="panel spotlight"><div class="heading inner"><h2>Academy achievements</h2>${managesCampus()?button('Add achievement','achievement'):''}</div>${cover}</section>`;
+const avatarIcon={'Office Admin':'Students',Correspondent:'Correspondent',Faculty:'Batches',Student:'book'};
+const roleHints={Correspondent:'Academy oversight',Faculty:'Teaching & registers','Office Admin':'Admissions & records',Student:'My learning space'};
+const navShort={Home:'Dashboard',Students:'Students',Batches:'Batches',Materials:'Library',Attendance:'Attendance'};
+const demoNames={Correspondent:'Revathi S.','Office Admin':'Priya K.'};
+const accessRoles=['Correspondent','Office Admin','Faculty','Student'];
+let loginChoice='Correspondent', dashboardDay='', theme=localStorage.getItem('academy-appearance')||'system';
+let navLocale=localStorage.getItem('academy-menu-language')||'en';
+const translate = key => navLocale==='ta' ? (ta[key] || key) : key;
+const menuText=k=>navLocale==='ta'?tamil[k]:navShort[k];
+const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+systemTheme.addListener(()=>{if(theme==='system')setChrome();});
+function preferenceButton(action,value,label,current){
+ return `<button type="button" class="pref-button" data-action="${action}" data-id="${value}" aria-pressed="${value===current}">${label}${value===current?icon('check',16):''}</button>`;
+}
+function showSettings(){
+ sheet(translate('Settings'),`<div class="prefs" id="preferences"><section><h3>${translate('Language')}</h3><div class="pref-options">${preferenceButton('language','en','English',navLocale)}${preferenceButton('language','ta','தமிழ்',navLocale)}</div></section>
+ <section><h3>${translate('Appearance')}</h3><div class="pref-options modes">${[['light','Light','sun'],['dark','Dark','moon'],['system','Device default','settings']].map(([v,l,i])=>preferenceButton('setTheme',v,icon(i,17)+translate(l),theme)).join('')}</div></section>
+ <section class="pref-account"><h3>${translate('Demo workspace')}</h3><p>${translate('Profile')} <b>${role?esc(translate(role)):'—'}</b></p><p>${translate('Data storage')} <b>${translate('This browser')}</b></p></section>${role?button('Switch role','switch'):''}</div>`);
+}
+function setTheme(value){
+ if(!['light','dark','system'].includes(value))return;
+ theme=value;localStorage.setItem('academy-appearance',value);setChrome();
+ if(dialog.open && form.querySelector('#preferences'))showSettings();
+}
+function setLanguage(value){
+ if(!['en','ta'].includes(value))return;
+ const preferences=dialog.open && form.querySelector('#preferences');
+ const loginPerson=document.querySelector('#loginPerson')?.value;
+ navLocale=value;localStorage.setItem('academy-menu-language',value);render();
+ if(loginPerson && !role)document.querySelector('#loginPerson').value=loginPerson;
+ if(preferences)showSettings();
+}
+function brand(){
+ return `<span class="brand-mark">${icon('book',23)}</span><span class="brand-text">Chanakya’s <b>IAS Academy</b></span>`;
+}
+function setChrome(){
+ const actual=theme==='system'?(systemTheme.matches?'dark':'light'):theme;
+ document.documentElement.lang=navLocale;
+ document.documentElement.dataset.theme=actual;
+ document.querySelector('meta[name=theme-color]').content=actual==='dark'?'#201e2c':'#faf9fc';
+ document.querySelector('header').innerHTML=`<div class="head-inner"><div class="brand">${role?`<button class="iconbtn mobile-only" data-action="drawer" aria-label="${translate("Open navigation")}">${icon('menu')}</button>`:''}${brand()}</div>
+ <div class="head-tools">${role?`<button class="iconbtn" data-action="jump" aria-label="${translate("Search workspace")}">${icon('search')}</button>`:''}<button class="lang-quick" lang="${navLocale==='ta'?'en':'ta'}" data-action="language" data-id="${navLocale==='ta'?'en':'ta'}">${navLocale==='ta'?'EN':'தமிழ்'}</button><button class="iconbtn" data-action="theme" title="${translate('Appearance')}" aria-label="${translate(actual==='dark'?'Light':'Dark')}">${icon(actual==='dark'?'sun':'moon')}</button><button class="iconbtn" data-action="settings" title="${translate('Settings')}" aria-label="${translate('Open settings')}">${icon('settings')}</button></div></div>`;
+}
+function loginScreen(){
+ const chooser=loginChoice==='Faculty'?`<label>${translate("Faculty member")}<select id="loginPerson">${options(mentors.map(m=>[m,m+' · '+data.batches.filter(b=>facultyFor(b)===m).map(b=>b.name).join(', ')]))}</select></label>`:
+ loginChoice==='Student'?`<label>${translate("Student")}<select id="loginPerson">${options(data.students.filter(s=>s.batch).map(s=>[s.id,s.name+' · '+s.id+' · '+batchName(s.batch)]))}</select></label>`:'';
+ return `<div class="access-shell"><section class="access-art"><div class="access-art-inner"><span class="overline">VILLUPURAM · விழுப்புரம்</span><h2>Chanakya’s<br><em>IAS Academy</em></h2><p>${translate("TNPSC Group IV preparation")}</p></div></section>
+ <section class="access-panel"><span class="kicker">${translate("CAMPUS ACCESS")}</span><h1>${translate("Welcome back.")}</h1><p class="sub">${translate("Choose a workspace to enter the academy demo.")}</p>
+ <div class="role-choices" role="group" aria-label="${translate("Demo role")}">${accessRoles.map(r=>`<button class="role-choice" data-action="chooseRole" data-id="${r}" aria-pressed="${r===loginChoice}"><span class="role-icon">${icon(avatarIcon[r])}</span><span><strong>${translate(r)}</strong><small>${translate(roleHints[r])}</small></span><i>${r===loginChoice?icon('check',13):''}</i></button>`).join('')}</div>
+ ${chooser || `<div class="demo-person">${icon('person',15)} ${esc(demoNames[loginChoice])} · ${translate('Demo account')}</div>`}<button class="enter-workspace" data-action="signin">${navLocale==='ta'?translate(loginChoice)+' · '+translate('Continue'):'Continue as '+loginChoice} ${icon('arrow',18)}</button><p class="device-note">${icon('shield',15)} ${translate("Demo records are saved in this browser.")}</p></section></div>`;
+}
+function dateShift(day,offset){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);}
+function dateText(day,long=false){return new Intl.DateTimeFormat(navLocale==='ta'?'ta-IN':'en-IN',{timeZone:'Asia/Kolkata',...(long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'})}).format(new Date(day+'T12:00:00Z'));}
+function startDemoHistory(db) {
+ if(db.demoHistoryVersion) return;
+ const day=today(), isFresh=!localStorage.getItem(storeKey);
+ db.attendance = db.attendance || {}; db.registers = db.registers || {};
+ for(let offset=-6;offset<=(isFresh?0:-1);offset++){
+  const date=dateShift(day,offset);
+  if(db.attendance[date] || db.registers[date]) continue;
+  const entries={}, registers={};
+  for(const batch of seed.batches){
+   if(!offset && batch.id==='morning')continue;
+   for(const [i,s] of seed.students.filter(s=>s.batch===batch.id).entries()){
+    const n=(i*7+offset+70)%17;
+    const mark=(i%19===2 && offset%3!==0) || n===5?'Absent':n===8?'Late':'Present';
+    entries[s.id]={batch:batch.id,mark};
+   }
+   registers[batch.id]={author:facultyFor(batch),time:date+'T03:30:00Z',sample:true};
+  }
+  db.attendance[date]=entries;db.registers[date]=registers;
+ }
+ db.demoHistoryVersion=1;
+ localStorage.setItem(storeKey,JSON.stringify(db));
+}
+function scopeGroups(){return role==='Student'?data.batches.filter(b=>b.id===findStudent(person)?.batch):scopedBatches();}
+function attendanceStats(rows){
+ const present=rows.filter(s=>s.mark==='Present').length,late=rows.filter(s=>s.mark==='Late').length,absent=rows.filter(s=>s.mark==='Absent').length;
+ const total=present+late+absent;
+ return {present,late,absent,total,rate:total?Math.round(1000*(present+late)/total)/10:null};
+}
+function attendanceAlerts(day,groups){
+ const ids=new Set(groups.map(b=>b.id)), people=new Map();
+ for(let offset=-6;offset<=0;offset++){
+  for(const [id,e] of Object.entries(data.attendance?.[dateShift(day,offset)]||{})){
+   if(!ids.has(e.batch)||(role==='Student'&&id!==person)||!marks.includes(e.mark))continue;
+   const a=people.get(id)||{id,attended:0,total:0};
+   a.total++;if(e.mark!=='Absent')a.attended++;people.set(id,a);
+  }
+ }
+ return [...people.values()].map(a=>({...a,student:findStudent(a.id),pct:Math.round(100*a.attended/a.total)})).filter(a=>a.student&&a.attended/a.total<.75).sort((a,b)=>a.pct-b.pct||a.id.localeCompare(b.id));
+}
+function panelTitle(name,title,detail=''){
+ return `<div class="block-title"><span class="icon-tile">${icon(name)}</span><div><h2>${translate(title)}</h2>${detail?`<small>${translate(detail)}</small>`:''}</div></div>`;
+}
+function dashboard(){
+ const day=dashboardDay||today(), groups=scopeGroups();
+ const rows=attendanceRows(day,''),stats=attendanceStats(rows);
+ const counted=groups.filter(b=>data.registers?.[day]?.[b.id]).length;
+ const name=role==='Student'?findStudent(person)?.name.split(' ')[0]:role==='Faculty'?person.split(' ')[0]:demoNames[role].split(' ')[0];
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',timeZone:'Asia/Kolkata',hourCycle:'h23'}).format(new Date()));
+ const greetings=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+ const alerts=attendanceAlerts(day,groups);
+ const scope=new Set(groups.map(b=>b.id));
+ const activity=[...data.materials.filter(m=>scope.has(m.batch)&&m.date.slice(0,10)<=day).map(m=>({date:m.date,title:m.title,detail:batchName(m.batch)+' · '+translate(m.type),icon:'Materials',page:'Materials',batch:m.batch})),
+ ...Object.entries(data.registers||{}).filter(([date])=>date<=day).flatMap(([date,items])=>Object.entries(items).filter(([id])=>scope.has(id)).map(([id,r])=>({date:r.time||date,title:batchName(id)+(navLocale==='ta'?' · பதிவு சமர்ப்பிக்கப்பட்டது':' register submitted'),detail:r.author,icon:'Attendance',page:'Attendance',batch:id})))].sort((a,b)=>b.date.localeCompare(a.date));
+ function task(name,title,detail,action,id=''){return `<button class="task" data-action="${action}" data-id="${esc(id)}"><span class="task-icon ${name}">${icon(name)}</span><span><strong>${esc(translate(title))}</strong><small>${esc(detail)}</small></span>${icon('chevron',16)}</button>`;}
+ const pending=groups.filter(b=>!data.registers?.[day]?.[b.id]);
+ let tasks=[];
+ if(pending.length && canMark())tasks.push(task('clock','Complete attendance',pending.map(b=>b.name).join(', '),'openRegister',pending[0].id));
+ if(managesCampus()){
+ const n=data.students.filter(s=>!s.batch).length;
+ if(n)tasks.push(task('Students','Review enquiries',navLocale==='ta'?n+' சேர்க்கைகள் நிலுவையில்':n+' awaiting admission','enquiries'));
+ }
+ if(role==='Student'||role==='Faculty')tasks.push(task('Materials','Open study materials',data.materials.filter(m=>scope.has(m.batch)).length+(navLocale==='ta'?' பாட வளங்கள்':' resources in your batches'),'nav','Materials'));
+
+ const week=Array.from({length:7},(_,i)=>{
+   const date=dateShift(today(),i-6);
+   const values=role==='Student'?Object.entries(data.attendance?.[date]||{}).filter(([id])=>id===person).map(([,v])=>v):Object.values(data.attendance?.[date]||{}).filter(v=>scope.has(v.batch));
+   const rate=attendanceStats(values).rate;
+   const label=new Intl.DateTimeFormat(navLocale==='ta'?'ta-IN':'en-IN',{weekday:'short',timeZone:'Asia/Kolkata'}).format(new Date(date+'T12:00:00Z'));
+   return `<button class="trend-day" data-action="pickDay" data-id="${date}" aria-pressed="${day===date}" aria-label="${dateText(date)} · ${rate===null?'No marks':rate+'% attendance'}"><small>${rate===null?'—':Math.round(rate)+'%'}</small><i><b style="height:${rate||0}%"></b></i><span>${label}</span></button>`;
+ }).join('');
+ return `<div class="dashboard"><section class="summary-card"><div class="summary-top"><span class="kicker">${icon('calendar',14)} ${dateText(day,true)}</span><label class="day-pick"><span class="sr-only">${translate("Dashboard date")}</span><select id="dashboardDay">${options(Array.from({length:7},(_,i)=>{const d=dateShift(today(),-i);return [d,i?dateText(d):'Today'];}),day)}</select></label></div>
+ <h1>${translate(greetings)}, ${esc(name)}.</h1><p class="summary-line">${stats.total?navLocale==='ta'?`பதிவான ${stats.total} பேரில் ${stats.present+stats.late} பேர் வகுப்பில் உள்ளனர்.`:`${stats.present+stats.late} of ${stats.total} marked ${role==='Student'?'sessions':'students'} recorded in class.`:translate('Attendance will appear here when the register is marked.')}</p>
+ <div class="attendance-metric"><div class="donut" style="--percent:${stats.rate||0}%" aria-hidden="true"><span>${icon('Attendance',26)}</span></div><div><small class="kicker">${translate("ATTENDANCE RATE")}</small><div class="metric-value">${stats.rate??'—'}${stats.rate!==null?'<small>%</small>':''}</div><div class="pills"><span class="pill present">${stats.present} ${translate('present')}</span>${stats.late?`<span class="pill late">${stats.late} ${translate('late')}</span>`:''}<span class="pill absent">${stats.absent} ${translate('absent')}</span></div></div></div>
+ <div class="progress-foot"><span>${translate("Batch registers")}</span><progress aria-label="${translate("Submitted batch registers")}" value="${counted}" max="${groups.length||1}"></progress><b>${counted}/${groups.length} ${translate('submitted')}</b></div></section>
+ <section class="attention"><h2 class="section-cap">${icon('spark',15)} ${translate("Needs your attention")}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>
+ <div class="dashboard-grid"><section class="surface">${panelTitle('Batches',role==='Student'?'My batch':'Batch overview',dateText(day))}<div class="heat-grid">${groups.map(b=>{
+ const r=attendanceStats(rows.filter(s=>s.batch===b.id)),submitted=!!data.registers?.[day]?.[b.id];
+ return `<button class="heat ${r.rate===null?'pending':r.rate>=90?'mint':'amber'}" data-action="batchInsight" data-id="${esc(b.id)}"><span><strong>${esc(b.name)}</strong><b>${r.rate===null?'—':r.rate+'%'}</b></span><small>${r.total?`${r.present+r.late}/${r.total} ${translate('in class')}`:translate('Awaiting register')} · ${translate(submitted?'Submitted':'Pending')}</small></button>`;
+ }).join('')}</div></section>
+ <section class="surface">${panelTitle('trend',role==='Student'?'My attendance trend':'Attendance follow-up','Below 75% of marked sessions · last 7 days')}${alerts.length?alerts.slice(0,3).map(a=>alertRow(a)).join('')+(alerts.length>3?`<button class="text-btn" data-action="allAlerts">${navLocale==='ta'?`அனைத்து ${alerts.length} மாணவர்களையும் பார்க்க`:`View all ${alerts.length} students`} ${icon('arrow',14)}</button>`:''):`<p class="empty">${translate("No students below 75% in the recorded sessions.")}</p>`}</section>
+ <section class="surface">${panelTitle('clock','Recent activity','Registers and learning materials')}${activity.slice(0,4).map(a=>`<button class="activity-row" data-action="activity" data-id="${a.page}" data-batch="${esc(a.batch)}" data-date="${esc(a.date.slice(0,10))}"><span class="timeline-dot"></span><span><strong>${esc(a.title)}</strong><small>${esc(a.detail)} · ${dateText(a.date.slice(0,10))}</small></span></button>`).join('')||`<p class="empty">${translate("No activity yet.")}</p>`}</section>
+ <section class="surface">${panelTitle('trend','Seven-day attendance','Select a day to explore its registers')}<div class="trend-week">${week}</div></section>
+ <section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${managesCampus()?button('Add achievement','achievement'):''}</div></section></div></div>`;
+}
+function alertRow(a){return `<button data-action="history" data-id="${esc(a.id)}" class="alert-row"><span><strong>${esc(a.student.name)}</strong><small>${esc(a.id)} · ${a.attended}/${a.total} ${navLocale==='ta'?'வருகை':'attended'}</small></span><span><b>${a.pct}%</b><progress value="${a.pct}" max="100" aria-label="${translate("Attendance rate")}"></progress></span>${icon('chevron',14)}</button>`;}
+function sheet(title,body){
+ if(dialog.open)dialog.close();
+ form.onsubmit=e=>e.preventDefault();
+ form.innerHTML=`<div class="sheet-title"><h2>${esc(translate(title))}</h2>${button('Close','cancel')}</div>${body}`;
+ dialog.showModal();
+}
+function navigate(pageName,batch='',day=''){
+ if(!menus[role]?.includes(pageName))return;
+ if(dialog.open)dialog.close();
+ view=pageName;editingRegister=false;page=0;query='';status='';typeFilter='';batchFilter='';attendanceFilter='';rosterQuery='';
+ selectedBatch=(pageName==='Batches'||pageName==='Attendance')?batch:'';
+ registerDate=day||today();if(pageName==='Materials')batchFilter=batch;
+ render();window.scrollTo(0,0);
 }
 function render(){
- document.querySelector('#account').innerHTML=role?button('Switch role','switch'):'<span class="badge">Demo campus</span>';
- if(!role){
- app.innerHTML=`<div class="wrap">${academyHero()}<div class="heading"><div><small class="eyebrow">Campus access</small><h2>Choose your workspace</h2></div></div><div class="grid roles">${roles.map((r,i)=>`<article class="card"><span class="emblem" aria-hidden="true">${['✎','▦','▤','◉'][i]}</span><small class="tag">${roleInfo[r][0]}</small><h2>${r}</h2><p class="muted">${roleInfo[r][1]}</p>${button('Enter as '+r,'role',r,true)}</article>`).join('')}</div><p class="demo-note">Fictional student records · Changes are saved in this browser.</p></div>`;return;
- }
+ setChrome();
+ if(!role){app.innerHTML=loginScreen();return;}
+ const active=menus[role];
+ const item=(k,short=false)=>`<button data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}>${icon(k)}<span>${esc(short?menuText(k):navLocale==='ta'?tamil[k]:k==='Home'?'Dashboard':pageTitle(k))}</span></button>`;
+ const dock=active.slice(0,4);
  const actions=view==='Students'&&managesCampus()?button('Onboard student','edit','',true):view==='Batches'&&managesCampus()?button('Create batch','newBatch','',true):view==='Materials'&&canPublish()?button('Add material','publish','',true):'';
- const name=role==='Student'?findStudent(person)?.name:role==='Faculty'?person:role;
- app.innerHTML=`<div class="campus"><nav aria-label="Campus navigation"><small>Campus menu</small>${menus[role].map(k=>`<button data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}><i aria-hidden="true">${symbols[k]}</i><span>${pageTitle(k)}<b lang="ta">${tamil[k]}</b></span></button>`).join('')}<div class="nav-foot">Chanakya’s IAS Academy<br>Villupuram</div></nav><div class="workspace"><div class="heading"><div><div class="eyebrow">${esc(name)} · TNPSC Group IV</div><h1>${pageTitle(view)}</h1></div>${actions}</div><section id="content"></section></div></div>`;
+ app.innerHTML=`<div class="portal"><aside><small class="kicker">${translate("WORKSPACE")}</small><strong class="sidebar-role">${esc(translate(role))}</strong><nav aria-label="${translate("Main navigation")}">${active.map(k=>item(k)).join('')}</nav><button class="aside-switch" data-action="switch">${icon('logout',17)} ${translate('Switch role')}</button></aside>
+ <div class="workarea">${view==='Home'?'':`<div class="heading"><div><small class="kicker">${esc(translate(role))} · TNPSC Group IV</small><h1>${esc(translate(pageTitle(view)))}</h1></div>${actions}</div>`}<section id="content"></section></div>
+ <nav class="dock" aria-label="${translate("Mobile navigation")}">${dock.map(k=>item(k,true)).join('')}<button data-action="drawer">${icon('more')}<span>${navLocale==='ta'?'மேலும்':'More'}</span></button></nav></div>`;
  const screens={Students:studentsScreen,Batches:batchesScreen,Materials:materialsScreen,Attendance:attendanceScreen};
- if(view==='Home')document.querySelector('#content').innerHTML=homeScreen();else screens[view]();
+ if(view==='Home')document.querySelector('#content').innerHTML=dashboard();else screens[view]();
 }
 function attendanceRows(date, batch, source=data) {
   const entries=source.attendance?.[date] || {};
@@ -124,7 +289,7 @@ function attendanceRows(date, batch, source=data) {
   });
 }
 function countsMarkup(rows) {
-  return `<div class="tiles counts">${[...marks,'Unmarked'].map(label=>`<div class="${label.toLowerCase()}"><strong>${rows.filter(r=>r.mark===label).length}</strong><small>${label}</small></div>`).join('')}</div>`;
+  return `<div class="tiles counts">${[...marks,'Unmarked'].map(label=>`<div class="${label.toLowerCase()}"><strong>${rows.filter(r=>r.mark===label).length}</strong><small>${translate(label)}</small></div>`).join('')}</div>`;
 }
 const draftKey = () => registerDate+'/'+selectedBatch;
 function editable() {
@@ -138,12 +303,12 @@ function registerRows() {
 function attendanceScreen() {
   const faculty=role==='Faculty', batches=scopedBatches();
   if(faculty && !selectedBatch) selectedBatch=batches[0]?.id || '';
-  const batchControl=role==='Student'?'':`<label>Batch<select id="registerBatch">${faculty?'':'<option value="">All batches</option>'}${options(batches.map(b=>[b.id,b.name]),selectedBatch)}</select></label>`;
+  const batchControl=role==='Student'?'':`<label>${translate("Batch")}<select id="registerBatch">${faculty?'':`<option value="">${translate("All batches")}</option>`}${options(batches.map(b=>[b.id,b.name]),selectedBatch)}</select></label>`;
   document.querySelector('#content').innerHTML=`<section class="panel register">
-    <div class="controls"><label>Register date<input type="date" id="registerDate" value="${esc(registerDate)}" max="${today()}"></label>${batchControl}
-    <label>Show<select id="attendanceFilter">${options(['',...marks,'Unmarked'].map(x=>[x,x||'All statuses']),attendanceFilter)}</select></label></div>
+    <div class="controls"><label>${translate("Register date")}<input type="date" id="registerDate" value="${esc(registerDate)}" max="${today()}"></label>${batchControl}
+    <label>${translate("Show")}<select id="attendanceFilter">${options(['',...marks,'Unmarked'].map(x=>[x,x||'All statuses']),attendanceFilter)}</select></label></div>
     <div id="registerSummary"></div>
-    ${role==='Student'?'':'<label class="roster-search">Find a student<input type="search" id="rosterSearch" placeholder="Search name or student ID"></label>'}
+    ${role==='Student'?'':`<label class="roster-search">${translate("Find a student")}<input type="search" id="rosterSearch" placeholder="${translate("Search name or student ID")}"></label>`}
     <div id="registerRoster"></div></section>`;
   const input=document.querySelector('#rosterSearch');
   if(input) input.value=rosterQuery;
@@ -158,17 +323,17 @@ function drawRoster() {
     const list=rows.filter(r=>r.batch===b.id);
     const recorded=list.filter(r=>r.mark!=='Unmarked').length;
     const state=data.registers?.[registerDate]?.[b.id]?'Submitted':'Pending submission';
-    return `<div><strong>${esc(b.name)}</strong><p>${state} · ${recorded}/${list.length} marked</p><progress value="${recorded}" max="${list.length||1}" aria-label="Marked students"></progress></div>`;
+    return `<div><strong>${esc(b.name)}</strong><p>${translate(state)} · ${recorded}/${list.length} ${navLocale==='ta'?'பதிவானது':'marked'}</p><progress value="${recorded}" max="${list.length||1}" aria-label="${translate("Marked students")}"></progress></div>`;
   }).join(''):'';
-  const actions=open && rows.length?`<div class="register-actions"><strong>${done} / ${rows.length} marked</strong>
-    <button data-action="fill" ${done===rows.length?'disabled':''}>Mark remaining present</button>
-    <button class="primary" data-action="submitRegister" ${done===rows.length?'':'disabled'}>Submit register</button></div>`:
-    stamp?`<div class="register-actions"><strong>Submitted · ${esc(stamp.author)}</strong>${canMark()?button('Correct register','editRegister'):''}</div>`:'';
+  const actions=open && rows.length?`<div class="register-actions"><strong>${done} / ${rows.length} ${navLocale==='ta'?'பதிவானது':'marked'}</strong>
+    <button data-action="fill" ${done===rows.length?'disabled':''}>${translate("Mark remaining present")}</button>
+    <button class="primary" data-action="submitRegister" ${done===rows.length?'':'disabled'}>${translate("Submit register")}</button></div>`:
+    stamp?`<div class="register-actions"><strong>${translate('Submitted')} · ${esc(translate(stamp.author))}</strong>${canMark()?button('Correct register','editRegister'):''}</div>`:'';
   document.querySelector('#registerSummary').innerHTML=countsMarkup(rows)+(batches?`<div class="batch-summary">${batches}</div>`:'')+actions;
   const q=rosterQuery.trim().toLowerCase();
   const list=rows.filter(s=>(!attendanceFilter || s.mark===attendanceFilter) && (s.name+' '+s.id).toLowerCase().includes(q));
   document.querySelector('#registerRoster').innerHTML=list.length?list.map(s=>`<article class="roster-entry"><div><strong>${esc(s.name)}</strong><small>${esc(s.id)} · ${esc(batchName(s.batch))}</small></div>
-    ${open?`<div class="segments" role="group" aria-label="Attendance for ${esc(s.name)}">${['Present','Late','Absent'].map(m=>`<button data-action="mark" data-student="${esc(s.id)}" data-id="${m}" class="${m.toLowerCase()}" aria-pressed="${s.mark===m}">${m}</button>`).join('')}</div>`:`<span class="badge ${s.mark.toLowerCase()}">${esc(s.mark)}</span>`}</article>`).join(''):empty('No students match this selection.');
+    ${open?`<div class="segments" role="group" aria-label="Attendance for ${esc(s.name)}">${['Present','Late','Absent'].map(m=>`<button data-action="mark" data-student="${esc(s.id)}" data-id="${m}" class="${m.toLowerCase()}" aria-pressed="${s.mark===m}">${translate(m)}</button>`).join('')}</div>`:`<span class="badge ${s.mark.toLowerCase()}">${esc(translate(s.mark))}</span>`}</article>`).join(''):empty('No students match this selection.');
 }
 function updateDraft(id, mark) {
   if (!editable() || !marks.includes(mark) || !attendanceRows(registerDate,selectedBatch).some(s=>s.id===id)) return;
@@ -194,11 +359,11 @@ function submitRegister() {
     save(next=>{
       if (JSON.stringify(attendanceRows(registerDate,selectedBatch,next))!==expected ||
           next.registers?.[registerDate]?.[selectedBatch]?.time!==stamp) throw Error('The register changed in another tab. Review the latest marks and submit again.');
-      next.attendance ||= {};
-      const entries=next.attendance[registerDate] ||= {};
+      next.attendance = next.attendance || {};
+      const entries=next.attendance[registerDate] = next.attendance[registerDate] || {};
       for(const row of rows) entries[row.id]={batch:selectedBatch,mark:row.mark};
-      next.registers ||= {};
-      const submitted=next.registers[registerDate] ||= {};
+      next.registers = next.registers || {};
+      const submitted=next.registers[registerDate] = next.registers[registerDate] || {};
       submitted[selectedBatch]={author:role==='Faculty'?person:role,time:new Date().toISOString()};
     });
     registerDrafts.delete(draftKey()); editingRegister=false;
@@ -210,23 +375,23 @@ function submitRegister() {
 }
 function studentsScreen() {
   const admitted=data.students.filter(s=>s.batch).length;
-  document.querySelector('#content').innerHTML=`<div class="statline"><span>${data.students.length} records</span><span>${admitted} admitted</span><span>${data.students.length-admitted} enquiries</span></div><div class="panel"><div class="controls"><input id="search" aria-label="Search students" placeholder="Search name, mobile or ID" value="${esc(query)}"><select id="status" aria-label="Admission status">${options([['','All statuses'],['Admitted','Admitted'],['Enquiry','Enquiry']],status)}</select><select id="batchFilter" aria-label="Batch"><option value="">All batches</option>${batchOptions(batchFilter)}</select></div><div id="results"></div></div>`;
+  document.querySelector('#content').innerHTML=`<div class="statline"><span>${data.students.length} ${navLocale==='ta'?'பதிவுகள்':'records'}</span><span>${admitted} ${navLocale==='ta'?'சேர்க்கைகள்':'admitted'}</span><span>${data.students.length-admitted} ${navLocale==='ta'?'விசாரணைகள்':'enquiries'}</span></div><div class="panel"><div class="controls"><input id="search" aria-label="${translate("Search students")}" placeholder="${translate("Search name, mobile or ID")}" value="${esc(query)}"><select id="status" aria-label="${translate("Admission status")}">${options([['','All statuses'],['Admitted','Admitted'],['Enquiry','Enquiry']],status)}</select><select id="batchFilter" aria-label="${translate("Batch")}"><option value="">${translate("All batches")}</option>${batchOptions(batchFilter)}</select></div><div id="results"></div></div>`;
   studentResults();
 }
 function studentResults() {
   const matches=data.students.filter(s=>(!status || status===(s.batch?'Admitted':'Enquiry'))&&(!batchFilter || s.batch===batchFilter)&&[s.id,s.name,s.phone].some(v=>v.toLowerCase().includes(query.trim().toLowerCase())));
   page=Math.min(page,Math.max(0,Math.ceil(matches.length/12)-1));
-  document.querySelector('#results').innerHTML=matches.length?`<div class="scroll"><table><thead><tr><th>Student</th><th>Batch</th><th>Status</th><th>Action</th></tr></thead><tbody>${matches.slice(page*12,page*12+12).map(s=>`<tr><td><strong>${esc(s.name)}</strong><br><small>${esc(s.id)} · ${esc(s.phone)}</small></td><td>${esc(batchName(s.batch))}</td><td><span class="badge ${s.batch?'':'pending'}">${s.batch?'Admitted':'Enquiry'}</span></td><td>${managesCampus()?button(s.batch?'Edit':'Review / admit','edit',s.id):esc(s.id)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><button data-action="prev" ${page===0?'disabled':''}>Previous</button><span>${page*12+1}–${Math.min(page*12+12,matches.length)} of ${matches.length}</span><button data-action="next" ${(page+1)*12>=matches.length?'disabled':''}>Next</button></div>`:empty('No matching students. Try another name or filter.');
+  document.querySelector('#results').innerHTML=matches.length?`<div class="scroll"><table><thead><tr><th>${translate("Student")}</th><th>${translate("Batch")}</th><th>${translate("Status")}</th><th>${translate("Action")}</th></tr></thead><tbody>${matches.slice(page*12,page*12+12).map(s=>`<tr><td><strong>${esc(s.name)}</strong><br><small>${esc(s.id)} · ${esc(s.phone)}</small></td><td>${esc(batchName(s.batch))}</td><td><span class="badge ${s.batch?'':'pending'}">${translate(s.batch?'Admitted':'Enquiry')}</span></td><td>${managesCampus()?button(s.batch?'Edit':'Review / admit','edit',s.id):esc(s.id)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><button data-action="prev" ${page===0?'disabled':''}>${translate("Previous")}</button><span>${page*12+1}–${Math.min(page*12+12,matches.length)} of ${matches.length}</span><button data-action="next" ${(page+1)*12>=matches.length?'disabled':''}>${translate("Next")}</button></div>`:empty('No matching students. Try another name or filter.');
 }
 function batchesScreen() {
   const batch=data.batches.find(b=>b.id===selectedBatch);
   const list=scopedBatches();
   const content=document.querySelector('#content');
   if(!batch){
-    content.innerHTML=`<div class="grid">${list.map(b=>`<article class="card"><small class="tag">${course}</small><h2>${esc(b.name)}</h2><p class="muted">${data.students.filter(s=>s.batch===b.id).length} students · ${data.materials.filter(m=>m.batch===b.id).length} materials</p>${button('View batch','batch',b.id)}</article>`).join('')}</div>`;return;
+    content.innerHTML=`<div class="grid">${list.map(b=>`<article class="card"><small class="tag">${course}</small><h2>${esc(b.name)}</h2><p class="muted">${data.students.filter(s=>s.batch===b.id).length} ${navLocale==='ta'?'மாணவர்கள்':'students'} · ${data.materials.filter(m=>m.batch===b.id).length} ${navLocale==='ta'?'பாட வளங்கள்':'materials'}</p>${button('View batch','batch',b.id)}</article>`).join('')}</div>`;return;
   }
   const students=data.students.filter(s=>s.batch===batch.id);
-  content.innerHTML=`${button('← All batches','batch','')}<div class="panel" style="margin-top:16px"><div class="heading"><div><small class="tag">Batch workspace</small><h2>${esc(batch.name)}</h2><p class="muted">${students.length} enrolled · ${esc(facultyFor(batch))}</p></div>${canPublish()?button('Add material','publish',batch.id,true):''}</div><h3>Study materials</h3>${materialRows(data.materials.filter(m=>m.batch===batch.id))}${role!=='Student'?`<details><summary>Student roster (${students.length})</summary>${students.map(s=>`<div class="row"><span>${esc(s.name)} · ${esc(s.id)}</span>${managesCampus()?button('Edit','edit',s.id):''}</div>`).join('')}</details>`:''}</div>`;
+  content.innerHTML=`${button('← All batches','batch','')}<div class="panel" style="margin-top:16px"><div class="heading"><div><small class="tag">${translate("Batch workspace")}</small><h2>${esc(batch.name)}</h2><p class="muted">${students.length} ${navLocale==='ta'?'மாணவர்கள்':'enrolled'} · ${esc(facultyFor(batch))}</p></div>${canPublish()?button('Add material','publish',batch.id,true):''}</div><h3>${translate("Study materials")}</h3>${materialRows(data.materials.filter(m=>m.batch===batch.id))}${role!=='Student'?`<details><summary>${translate('Student roster')} (${students.length})</summary>${students.map(s=>`<div class="row"><span>${esc(s.name)} · ${esc(s.id)}</span>${managesCampus()?button('Edit','edit',s.id):''}</div>`).join('')}</details>`:''}</div>`;
 }
 function youtubeLink(value) {
   let url;
@@ -245,11 +410,11 @@ function materialRows(items) {
   return items.length?[...items].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>{
     const video=m.type==='Videos';
     const valid=video ? youtubeLink(m.url) : seed.materials.some(item=>item.type !== 'Videos' && item.url===m.url) || ( /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(m.url));
-    return `<article class="row"><div><small class="tag">${esc(m.type)} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div>${valid?`<a class="button" href="${esc(m.url)}" ${video?'target="_blank" rel="noopener noreferrer"':`download="${esc('Group-IV-'+m.title.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.pdf')}"`}>${video?'Watch on YouTube ↗':'Download PDF ↓'}</a>`:video?'<small class="meta">YouTube link required</small>':''}</article>`;
+    return `<article class="row"><div><small class="tag">${esc(translate(m.type))} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div>${valid?`<a class="button" href="${esc(m.url)}" ${video?'target="_blank" rel="noopener noreferrer"':`download="${esc('Group-IV-'+m.title.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.pdf')}"`}>${translate(video?'Watch on YouTube ↗':'Download PDF ↓')}</a>`:video?`<small class="meta">${translate("YouTube link required")}</small>`:''}</article>`;
   }).join(''):empty('No materials here yet.');
 }
 function materialsScreen() {
-  document.querySelector('#content').innerHTML=`<div class="panel"><div class="controls"><input id="search" aria-label="Search materials" placeholder="Search title or subject" value="${esc(query)}">${role!=='Student'?`<select id="batchFilter" aria-label="Batch"><option value="">All batches</option>${batchOptions(batchFilter)}</select>`:''}</div><div class="tabs" aria-label="Material categories">${['',...types].map(t=>`<button data-action="category" data-id="${t}" aria-pressed="${t===typeFilter}">${t||'All materials'}</button>`).join('')}</div><div id="results"></div></div>`;
+  document.querySelector('#content').innerHTML=`<div class="panel"><div class="controls"><input id="search" aria-label="${translate("Search materials")}" placeholder="${translate("Search title or subject")}" value="${esc(query)}">${role!=='Student'?`<select id="batchFilter" aria-label="${translate("Batch")}"><option value="">${translate("All batches")}</option>${batchOptions(batchFilter)}</select>`:''}</div><div class="tabs" aria-label="${translate("Material categories")}">${['',...types].map(t=>`<button data-action="category" data-id="${t}" aria-pressed="${t===typeFilter}">${translate(t||'All materials')}</button>`).join('')}</div><div id="results"></div></div>`;
   materialResults();
 }
 function materialResults() {
@@ -257,17 +422,17 @@ function materialResults() {
   document.querySelector('#results').innerHTML=materialRows(data.materials.filter(m=>(role!=='Faculty'||scopedBatches().some(b=>b.id===m.batch))&&(role==='Student'?Boolean(batch) && m.batch===batch:!batch||m.batch===batch)&&(!typeFilter||m.type===typeFilter)&&(m.title+' '+m.subject).toLowerCase().includes(query.trim().toLowerCase())));
 }
 function modal(title, fields, action, submit) {
-  form.innerHTML=`<h2>${esc(title)}</h2>${fields}<p class="error" role="alert"></p><div class="buttons" style="margin-top:18px"><button class="primary" type="submit">${esc(action)}</button>${button('Cancel','cancel')}</div>`;
+  form.innerHTML=`<h2>${esc(translate(title))}</h2>${fields}<p class="error" role="alert"></p><div class="buttons" style="margin-top:18px"><button class="primary" type="submit">${esc(translate(action))}</button>${button('Cancel','cancel')}</div>`;
   form.onsubmit=async event=>{
     event.preventDefault();const submitBtn=form.querySelector('[type=submit]');submitBtn.disabled=true;
     try {await submit(new FormData(form));dialog.close();render();}
-    catch(error){form.querySelector('.error').textContent=error.name==='QuotaExceededError'?'Browser storage is full. Try a smaller PDF.':error.message;}
+    catch(error){form.querySelector('.error').textContent=translate(error.name==='QuotaExceededError'?'Browser storage is full. Try a smaller PDF.':error.message);}
     finally{submitBtn.disabled=false;}
   };
   dialog.showModal();
 }
 function textField(label,name,value='',extra='') {
-  return `<label>${label}<input name="${name}" value="${esc(value)}" required maxlength="100" ${extra}></label>`;
+  return `<label>${translate(label)}<input name="${name}" value="${esc(value)}" required maxlength="100" ${extra}></label>`;
 }
 function requiredText(fd,key) {
   const value=String(fd.get(key)||'').trim();
@@ -276,20 +441,20 @@ function requiredText(fd,key) {
 }
 function editStudent(id){
   const s=findStudent(id);
-  modal(s?'Student record':'Register student',`${textField('Full name','name',s?.name)}${textField('Mobile number','phone',s?.phone,'type="tel" pattern="[0-9]{10}" title="Enter 10 digits"')}<label>Course<input value="${course}" readonly></label><label>Admission / batch<select name="batch"><option value="">Enquiry · awaiting admission</option>${batchOptions(s?.batch)}</select></label>`,'Save record',fd=>{
+  modal(s?'Student record':'Register student',`${textField('Full name','name',s?.name)}${textField('Mobile number','phone',s?.phone,'type="tel" pattern="[0-9]{10}" title="Enter 10 digits"')}<label>${translate("Course")}<input value="${course}" readonly></label><label>${translate("Admission / batch")}<select name="batch"><option value="">${translate("Enquiry · awaiting admission")}</option>${batchOptions(s?.batch)}</select></label>`,'Save record',fd=>{
     const values={name:requiredText(fd,'name'),phone:requiredText(fd,'phone'),batch:fd.get('batch'),course};
     save(next=>{const existing=next.students.find(x=>x.id===id);if(existing)Object.assign(existing,values);else next.students.unshift({...values,id:'CA-'+String(Math.max(...next.students.map(x=>Number(x.id.slice(3))))+1).padStart(3,'0')});});tell('Student record saved');
   });
 }
 function newBatch(){
-  modal('Create batch',`<p class="meta">${course}</p>${textField('Batch name','name')}<label>Assigned faculty<select name="mentor">${options(mentors.map(m=>[m,m]))}</select></label>`,'Create batch',fd=>{
+  modal('Create batch',`<p class="meta">${course}</p>${textField('Batch name','name')}<label>${translate("Assigned faculty")}<select name="mentor">${options(mentors.map(m=>[m,m]))}</select></label>`,'Create batch',fd=>{
     const name=requiredText(fd,'name');
-    save(next=>{if(next.batches.some(b=>b.name.toLowerCase()===name.toLowerCase()))throw Error('A batch with this name already exists.');next.batches.push({id:crypto.randomUUID(),name,course,faculty:'Faculty',mentor:fd.get('mentor')});});tell('Batch created');
+    save(next=>{if(next.batches.some(b=>b.name.toLowerCase()===name.toLowerCase()))throw Error('A batch with this name already exists.');next.batches.push({id:newDemoId(),name,course,faculty:'Faculty',mentor:fd.get('mentor')});});tell('Batch created');
   });
 }
 function publish(id){
-  modal('Add study material',`<label>Publish to batch<select name="batch">${batchOptions(id)}</select></label>${textField('Title','title')}${textField('Subject','subject')}<label>Material type<select name="type">${options(types.map(t=>[t,t]),'Notes')}</select></label><div id="source"></div>`,'Publish material',async fd=>{
-    const material={id:crypto.randomUUID(),date:new Date().toISOString(),title:requiredText(fd,'title'),subject:requiredText(fd,'subject'),batch:fd.get('batch'),type:fd.get('type')};
+  modal('Add study material',`<label>${translate("Publish to batch")}<select name="batch">${batchOptions(id)}</select></label>${textField('Title','title')}${textField('Subject','subject')}<label>${translate("Material type")}<select name="type">${options(types.map(t=>[t,t]),'Notes')}</select></label><div id="source"></div>`,'Publish material',async fd=>{
+    const material={id:newDemoId(),date:new Date().toISOString(),title:requiredText(fd,'title'),subject:requiredText(fd,'subject'),batch:fd.get('batch'),type:fd.get('type')};
     if(!scopedBatches().some(b=>b.id===material.batch))throw Error('Select an assigned batch.');
     if(material.type==='Videos'){
       material.url=youtubeLink(requiredText(fd,'url'));
@@ -300,23 +465,48 @@ function publish(id){
       material.url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve('data:application/pdf;base64,'+reader.result.split(',')[1]);reader.onerror=()=>reject(Error('Could not read the PDF. Try again.'));reader.readAsDataURL(file);});
       material.size=file.size;
     }
-    save(next=>next.materials.unshift(material));tell('Published to '+batchName(material.batch));
+    save(next=>next.materials.unshift(material));tell(navLocale==='ta'?batchName(material.batch)+' வகுப்பில் வெளியிடப்பட்டது':'Published to '+batchName(material.batch));
   });
-  const source=()=>{form.querySelector('#source').innerHTML=form.elements.type.value==='Videos'?'<label>YouTube video link<input type="url" name="url" placeholder="https://youtu.be/…" required maxlength="2048"></label>':'<label>PDF file (up to 1.5 MB)<input required type="file" name="file" accept=".pdf,application/pdf"></label>';};source();form.elements.type.onchange=source;
+  const source=()=>{form.querySelector('#source').innerHTML=form.elements.type.value==='Videos'?`<label>${translate("YouTube video link")}<input type="url" name="url" placeholder="https://youtu.be/…" required maxlength="2048"></label>`:`<label>${translate("PDF file (up to 1.5 MB)")}<input required type="file" name="file" accept=".pdf,application/pdf"></label>`;};source();form.elements.type.onchange=source;
 }
+function drawJump(value){
+ const q=value.toLowerCase().trim(),scope=new Set(scopeGroups().map(b=>b.id));
+ const pages=menus[role].filter(k=>(navShort[k]+' '+pageTitle(k)+' '+tamil[k]).toLowerCase().includes(q));
+ const resources=q?data.materials.filter(m=>scope.has(m.batch)&&(m.title+' '+m.subject).toLowerCase().includes(q)).slice(0,8):[];
+ document.querySelector('#jumpList').innerHTML=pages.map(k=>`<button type="button" data-action="nav" data-id="${k}">${icon(k)} ${esc(menuText(k))}</button>`).join('')+resources.map(m=>`<button type="button" data-action="jumpMaterial" data-batch="${esc(m.batch)}" data-id="${esc(m.title)}">${icon('Materials')}${esc(m.title)}</button>`).join('')||empty('No matches.');
+}
+document.addEventListener('input',e=>{if(e.target.id==='jumpQuery')drawJump(e.target.value);});
+document.addEventListener('change',e=>{
+ if(e.target.id==='dashboardDay'){dashboardDay=e.target.value;render();}
+});
 document.addEventListener('click',e=>{
   const target=e.target.closest('[data-action]');if(!target)return;
   const id=target.dataset.id||'';
   switch(target.dataset.action){
     case 'cancel':dialog.close();break;
-    case 'switch':enter('');break;
-    case 'role':
-      if(id==='Faculty'){
-        modal('Choose a faculty workspace',`<label>Faculty member<select name="mentor">${options(mentors.map(m=>[m,m+' · '+data.batches.filter(b=>facultyFor(b)===m).map(b=>b.name).join(', ')]))}</select></label>`,'Open attendance',fd=>enter(id,fd.get('mentor')));break;
-      }
-      if(id!=='Student'){if(roles.includes(id))enter(id);break;}
-      modal('Choose a demo student',`<label>Student and batch<select name="person">${options(data.students.filter(s=>s.batch).map(s=>[s.id,s.name+' · '+batchName(s.batch)+' · '+s.id]))}</select></label>`,'View my materials',fd=>enter('Student',fd.get('person')));break;
-    case 'nav':if(!menus[role]?.includes(id))return;attendanceFilter='';view=id;editingRegister=false;rosterQuery='';query='';selectedBatch='';status='';batchFilter='';typeFilter='';page=0;render();break;
+    case 'switch':if(dialog.open)dialog.close();enter('');window.scrollTo(0,0);break;
+    case 'chooseRole': if(accessRoles.includes(id)){loginChoice=id;render();document.querySelector('[data-action="chooseRole"][aria-pressed="true"]')?.focus();}break;
+    case 'signin': if(!role)enter(loginChoice,document.querySelector('#loginPerson')?.value||'');break;
+    case 'language':setLanguage(id);break;
+    case 'theme':setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');break;
+    case 'setTheme':setTheme(id);break;
+    case 'settings':showSettings();break;
+    case 'drawer':sheet('Campus menu',`<div class="jump-items">${menus[role].map(k=>`<button type="button" data-action="nav" data-id="${k}">${icon(k)} ${esc(menuText(k))}</button>`).join('')}${button('Switch role','switch')}</div>`);break;
+    case 'jump':sheet(translate('Search workspace'),`<label>${translate("Page or resource")}<input id="jumpQuery" autofocus placeholder="${translate("Search pages and study materials")}"></label><div class="jump-items" id="jumpList"></div>`);drawJump('');break;
+    case 'pickDay':dashboardDay=id;render();document.querySelector('.summary-card')?.scrollIntoView({block:'start'});break;
+    case 'openRegister':navigate('Attendance',id,dashboardDay);break;
+    case 'batchInsight':if(!scopeGroups().some(b=>b.id===id))break;if(menus[role].includes('Attendance'))navigate('Attendance',id,dashboardDay);else navigate('Batches',id);break;
+    case 'activity':if(id==='Attendance' && !menus[role].includes(id))navigate('Batches',target.dataset.batch);else navigate(id,target.dataset.batch,target.dataset.date);break;
+    case 'jumpMaterial':navigate('Materials',target.dataset.batch);query=id;materialsScreen();break;
+    case 'enquiries':navigate('Students');status='Enquiry';studentsScreen();break;
+    case 'allAlerts':sheet('Attendance follow-up',attendanceAlerts(dashboardDay||today(),scopeGroups()).map(alertRow).join(''));break;
+    case 'history':{
+      const student=findStudent(id),groups=scopeGroups();
+      if(!student||(role==='Student'&&id!==person))break;
+      const lines=Array.from({length:7},(_,i)=>{const d=dateShift(dashboardDay||today(),-i), entry=data.attendance?.[d]?.[id];
+       return entry&&groups.some(b=>b.id===entry.batch)?`<div class="history-line"><span>${dateText(d)} · ${esc(batchName(entry.batch))}</span><b class="pill ${esc(entry.mark.toLowerCase())}">${esc(translate(entry.mark))}</b></div>`:'';}).join('');
+      if(lines)sheet(student.name,lines);break;}
+    case 'nav':navigate(id);break;
     case 'batch':if(view!=='Batches'||(id&&!scopedBatches().some(b=>b.id===id)))return;selectedBatch=id;render();break;
     case 'edit':if(managesCampus())editStudent(id);break;
     case 'newBatch':if(managesCampus())newBatch();break;
@@ -325,7 +515,7 @@ document.addEventListener('click',e=>{
     case 'fill': fillRegister();break;
     case 'submitRegister': submitRegister();break;
     case 'editRegister': if(canMark()&&selectedBatch){editingRegister=true;attendanceScreen();}break;
-    case 'achievement':if(managesCampus())modal('Add achievement',textField('Achievement','title')+textField('Student or milestone details','detail'),'Publish achievement',fd=>save(next=>(next.achievements??=[]).unshift({title:requiredText(fd,'title'),detail:requiredText(fd,'detail')})));break;
+    case 'achievement':if(managesCampus())modal('Add achievement',textField('Achievement','title')+textField('Student or milestone details','detail'),'Publish achievement',fd=>save(next=>(next.achievements=next.achievements||[]).unshift({title:requiredText(fd,'title'),detail:requiredText(fd,'detail')})));break;
     case 'publish':if(canPublish())publish(id);break;
     case 'next':page++;studentResults();break;
     case 'prev':page--;studentResults();break;
@@ -346,10 +536,15 @@ app.addEventListener('input',e=>{
   page=0;if(view==='Students')studentResults();else materialResults();
 });
 window.addEventListener('storage',e=>{if(e.key===storeKey){data=loadData();render();}});
+function newDemoId(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
+async function init(){
 try{
   const response=await fetch('./data/academy.json');
   if(!response.ok)throw Error('Campus data unavailable');
-  seed=await response.json();data=loadData();
+  seed=await response.json();data=loadData();startDemoHistory(data);
   const saved=JSON.parse(sessionStorage.getItem(storeKey)||'{}');
   enter(roles.includes(saved.role)?saved.role:'',saved.person);
-}catch{app.textContent='Campus could not load. Check your connection, enable browser storage and reload.';}
+}catch{app.textContent=translate('Campus could not load. Check your connection, enable browser storage and reload.');}
+
+}
+init();
