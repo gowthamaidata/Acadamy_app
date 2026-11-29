@@ -46,3 +46,22 @@ h1,h2,.primary,.task strong{font-weight:750}.dashboard{gap:22px}
 @media(max-width:600px){.dashboard-grid{grid-template-columns:minmax(0,1fr)}.task strong,.task small{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:no-preference){.daily-task,.info-panel:popover-open,#notice:not(:empty){animation:academy-enter .2s ease-out}.task,button.primary{transition:transform .15s}.task:active,button.primary:active{transform:scale(.98)}}
 @keyframes academy-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Keep contextual help inline while preserving its tap area. */
+button.info-tip{display:inline-grid;place-items:center;position:relative;vertical-align:middle;min-width:0;min-height:0;width:1.45rem;height:1.45rem;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;box-shadow:none;font:normal 1rem/1 sans-serif}
+button.info-tip::after{content:"";position:absolute;inset:-.35rem;border-radius:50%}
+button.info-tip:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.panel:has(> .tabs [data-action="category"]){min-width:0;background:transparent;box-shadow:none;border:0;padding:0}
+.panel:has(> .tabs [data-action="category"]) .controls{margin:0 0 12px}
+.tabs:has([data-action="category"]){flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:2px 0 8px;margin:0 0 14px}
+.tabs [data-action="category"]{flex:none;white-space:nowrap}
+.tabs:has([data-action="category"]) + #results{display:grid;gap:12px}
+.tabs + #results article.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0}
+.tabs + #results article h3{margin:0 0 5px;font-size:1.1rem;line-height:1.4;overflow-wrap:anywhere}
+.tabs + #results article .tag{display:block;margin-bottom:6px;text-transform:none;letter-spacing:normal}
+@media(max-width:600px){
+ .tabs + #results article.row{grid-template-columns:minmax(0,1fr);gap:12px}
+ .tabs + #results article .button{justify-self:start}
+ .panel:has(> .tabs [data-action="category"]) .controls>input,.panel:has(> .tabs [data-action="category"]) .controls>select{width:100%;min-width:0}
+}
