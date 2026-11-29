@@ -64,7 +64,7 @@ function save(change) {
 }
 function tell(message) {
   const notice = document.querySelector('#notice');
-  notice.textContent = translate(message);
+  notice.textContent = (message === "Attendance register submitted" ? "✓ " : "") + translate(message);
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(()=>notice.textContent='',3000);
 }
@@ -208,6 +208,10 @@ function panelTitle(name,title,detail=''){
 function correspondentFollowUp(alerts){return `<section class="surface">${panelTitle('trend','Attendance follow-up','Below 75% of marked sessions · last 7 days')}${alerts.length?alerts.slice(0,3).map(a=>alertRow(a)).join('')+(alerts.length>3?`<button class="text-btn" data-action="allAlerts">${navLocale==='ta'?`அனைத்து ${alerts.length} மாணவர்களையும் பார்க்க`:`View all ${alerts.length} students`} ${icon('arrow',14)}</button>`:''):`<p class="empty">${translate("No students below 75% in the recorded sessions.")}</p>`}</section>`;}
 function correspondentWeek(week){return `<section class="surface">${panelTitle('trend','Seven-day attendance','Select a day to explore its registers')}<div class="trend-week">${week}</div></section>`;}
 function academyAboutCard(){return `<section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${button('Add achievement','achievement')}</div></section>`;}
+function infoTip(id,en,ta) {
+ const tamil = navLocale === 'ta';
+ return `<button type="button" class="info-tip" popovertarget="${id}" aria-label="${tamil?'விளக்கம்':'More information'}">ⓘ</button><div class="info-panel" id="${id}" popover><p>${tamil?ta:en}</p><button type="button" popovertarget="${id}" popovertargetaction="hide">${tamil?'சரி':'Got it'}</button></div>`;
+}
 function dashboard(){
  const day=dashboardDay||today(), groups=scopeGroups();
  const rows=attendanceRows(day,''),stats=attendanceStats(rows);
@@ -234,11 +238,20 @@ function dashboard(){
    const label=new Intl.DateTimeFormat(navLocale==='ta'?'ta-IN':'en-IN',{weekday:'short',timeZone:'Asia/Kolkata'}).format(new Date(date+'T12:00:00Z'));
    return `<button class="trend-day" data-action="pickDay" data-id="${date}" aria-pressed="${day===date}" aria-label="${dateText(date)} · ${rate===null?'No marks':rate+'% attendance'}"><small>${rate===null?'—':Math.round(rate)+'%'}</small><i><b style="height:${rate||0}%"></b></i><span>${label}</span></button>`;
  }).join('');
- return `<div class="dashboard"><section class="summary-card"><div class="summary-top"><span class="kicker">${icon('calendar',14)} ${dateText(day,true)}</span><label class="day-pick"><span class="sr-only">${translate("Dashboard date")}</span><select id="dashboardDay">${options(Array.from({length:7},(_,i)=>{const d=dateShift(today(),-i);return [d,i?dateText(d):'Today'];}),day)}</select></label></div>
+ const batch = pending[0] || groups[0];
+ const ta = navLocale === 'ta';
+ let lead = '';
+ if(role==='Faculty' && batch) {
+   lead = task('Attendance',ta?'வருகை பதிவு செய்ய':'Take attendance',batch.name,'openRegister',batch.id);
+   tasks = tasks.filter(item=>!item.includes('data-action="openRegister"'));
+ }
+ if(role==='Office Admin') lead = task('Students',ta?'மாணவரைச் சேர்க்க':'Add a student',ta?'மாணவர் சேர்க்கை':'Admissions','edit');
+ if(role==='Student') lead = tasks.pop() || '';
+ return `<div class="dashboard">${lead ? '<section class="daily-task">'+lead+'</section>' : ''}<section class="summary-card"><div class="summary-top"><span class="kicker">${icon('calendar',14)} ${dateText(day,true)}</span><label class="day-pick"><span class="sr-only">${translate("Dashboard date")}</span><select id="dashboardDay">${options(Array.from({length:7},(_,i)=>{const d=dateShift(today(),-i);return [d,i?dateText(d):'Today'];}),day)}</select></label></div>
  <h1>${translate(greetings)}, ${esc(name)}.</h1><p class="summary-line">${stats.total?navLocale==='ta'?`பதிவான ${stats.total} பேரில் ${stats.present+stats.late} பேர் வகுப்பில் உள்ளனர்.`:`${stats.present+stats.late} of ${stats.total} marked ${role==='Student'?'sessions':'students'} recorded in class.`:translate('Attendance will appear here when the register is marked.')}</p>
  <div class="attendance-metric"><div class="donut" style="--percent:${stats.rate||0}%" aria-hidden="true"><span>${icon('Attendance',26)}</span></div><div><small class="kicker">${translate("ATTENDANCE RATE")}</small><div class="metric-value">${stats.rate??'—'}${stats.rate!==null?'<small>%</small>':''}</div><div class="pills"><span class="pill present">${stats.present} ${translate('present')}</span>${stats.late?`<span class="pill late">${stats.late} ${translate('late')}</span>`:''}<span class="pill absent">${stats.absent} ${translate('absent')}</span></div></div></div>
- <div class="progress-foot"><span>${translate("Batch registers")}</span><progress aria-label="${translate("Submitted batch registers")}" value="${counted}" max="${groups.length||1}"></progress><b>${counted}/${groups.length} ${translate('submitted')}</b></div></section>
- <section class="attention"><h2 class="section-cap">${icon('spark',15)} ${translate("Needs your attention")}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>
+ <div class="progress-foot"><span>${translate("Batch registers")} ${infoTip("register-help","Batches with attendance submitted for the selected date.","தேர்ந்தெடுத்த தேதிக்கு வருகைப் பதிவு சமர்ப்பித்த வகுப்புகளின் எண்ணிக்கை.")}</span><progress aria-label="${translate("Submitted batch registers")}" value="${counted}" max="${groups.length||1}"></progress><b>${counted}/${groups.length} ${translate('submitted')}</b></div></section>
+ ${tasks.length || role==="Correspondent" ? `<section class="attention"><h2 class="section-cap">${icon('spark',15)} ${translate("Needs your attention")}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>` : ""}
  <div class="dashboard-grid ${role==='Correspondent'?'':'single'}"><section class="surface">${panelTitle('Batches',role==='Student'?'My batch':'Batch overview',dateText(day))}<div class="heat-grid">${groups.map(b=>{
  const r=attendanceStats(rows.filter(s=>s.batch===b.id)),submitted=!!data.registers?.[day]?.[b.id];
  return `<button class="heat ${r.rate===null?'pending':r.rate>=90?'mint':'amber'}" data-action="batchInsight" data-id="${esc(b.id)}"><span><strong>${esc(b.name)}</strong><b>${r.rate===null?'—':r.rate+'%'}</b></span><small>${r.total?`${r.present+r.late}/${r.total} ${translate('in class')}`:translate('Awaiting register')} · ${translate(submitted?'Submitted':'Pending')}</small></button>`;
@@ -342,7 +355,7 @@ function drawRoster() {
     return `<div><strong>${esc(b.name)}</strong><p>${translate(state)} · ${recorded}/${list.length} ${navLocale==='ta'?'பதிவானது':'marked'}</p><progress value="${recorded}" max="${list.length||1}" aria-label="${translate("Marked students")}"></progress></div>`;
   }).join(''):'';
   const actions=open && rows.length?`<div class="register-actions"><strong>${done} / ${rows.length} ${navLocale==='ta'?'பதிவானது':'marked'}</strong>
-    <button data-action="fill" ${done===rows.length?'disabled':''}>${translate("Mark remaining present")}</button>
+    <button data-action="fill" ${done===rows.length?'disabled':''}>${translate("Mark remaining present")}</button>${infoTip("remaining-help","Only unmarked students are marked present. Existing late and absent marks are kept.","இதுவரை பதிவு செய்யாத மாணவர்களுக்கு மட்டும் வருகை குறிக்கப்படும். ஏற்கெனவே குறித்த தாமதம், வராமை பதிவுகள் அப்படியே இருக்கும்.")}
     <button class="primary" data-action="submitRegister" ${done===rows.length?'':'disabled'}>${translate("Submit register")}</button></div>`:
     stamp?`<div class="register-actions"><strong>${translate('Submitted')} · ${esc(translate(stamp.author))}</strong>${canMark()?button('Correct register','editRegister'):''}</div>`:'';
   document.querySelector('#registerSummary').innerHTML=countsMarkup(rows)+(batches?`<div class="batch-summary">${batches}</div>`:'')+actions;
