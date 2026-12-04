@@ -18,7 +18,7 @@ const symbols = {Home:'⌂',Students:'♙',Batches:'▦',Materials:'▤',Attenda
 const marks = ['Present','Absent','Late'];
 const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date());
 const managesCampus = () => ['Office Admin', 'Correspondent'].includes(role);
-const canPublish = () => managesCampus() || role === 'Faculty';
+const canPublish = () => role === 'Correspondent' || role === 'Faculty';
 const canMark = () => role === 'Faculty' || role === 'Correspondent';
 const mentors = ['Anitha R.', 'Saravanan K.'];
 const facultyFor = batch => batch.mentor || (batch.id === 'evening' ? mentors[1] : mentors[0]);
@@ -72,7 +72,7 @@ function enter(nextRole, id='') {
   role=nextRole; person=id; selectedBatch=''; page=0; query=''; status=''; batchFilter=''; typeFilter='';
   if(role==='Faculty' && !mentors.includes(person)) person=mentors[0];
   registerDrafts.clear(); editingRegister=false; rosterQuery='';
-  view=role==='Faculty'?'Attendance':'Home';dashboardDay=today();registerDate=today();attendanceFilter='';
+  view='Home';dashboardDay=today();registerDate=today();attendanceFilter='';
   sessionStorage.setItem(storeKey,JSON.stringify({role,person}));
   render();
 }
@@ -247,7 +247,8 @@ function dashboard(){
  }
  if(role==='Office Admin') lead = task('Students',ta?'மாணவரைச் சேர்க்க':'Add a student',ta?'மாணவர் சேர்க்கை':'Admissions','edit');
  if(role==='Student') lead = tasks.pop() || '';
- return `<div class="dashboard">${lead ? '<section class="daily-task">'+lead+'</section>' : ''}<section class="summary-card"><div class="summary-top"><span class="kicker">${icon('calendar',14)} ${dateText(day,true)}</span><label class="day-pick"><span class="sr-only">${translate("Dashboard date")}</span><select id="dashboardDay">${options(Array.from({length:7},(_,i)=>{const d=dateShift(today(),-i);return [d,i?dateText(d):'Today'];}),day)}</select></label></div>
+ if(lead) tasks.unshift(lead);
+ return `<div class="dashboard"><section class="summary-card"><div class="summary-top"><span class="kicker">${icon('calendar',14)} ${dateText(day,true)}</span><label class="day-pick"><span class="sr-only">${translate("Dashboard date")}</span><select id="dashboardDay">${options(Array.from({length:7},(_,i)=>{const d=dateShift(today(),-i);return [d,i?dateText(d):'Today'];}),day)}</select></label></div>
  <h1>${translate(greetings)}, ${esc(name)}.</h1><p class="summary-line">${stats.total?navLocale==='ta'?`பதிவான ${stats.total} பேரில் ${stats.present+stats.late} பேர் வகுப்பில் உள்ளனர்.`:`${stats.present+stats.late} of ${stats.total} marked ${role==='Student'?'sessions':'students'} recorded in class.`:translate('Attendance will appear here when the register is marked.')}</p>
  <div class="attendance-metric"><div class="donut" style="--percent:${stats.rate||0}%" aria-hidden="true"><span>${icon('Attendance',26)}</span></div><div><small class="kicker">${translate("ATTENDANCE RATE")}</small><div class="metric-value">${stats.rate??'—'}${stats.rate!==null?'<small>%</small>':''}</div><div class="pills"><span class="pill present">${stats.present} ${translate('present')}</span>${stats.late?`<span class="pill late">${stats.late} ${translate('late')}</span>`:''}<span class="pill absent">${stats.absent} ${translate('absent')}</span></div></div></div>
  <div class="progress-foot"><span>${translate("Batch registers")} ${infoTip("register-help","Batches with attendance submitted for the selected date.","தேர்ந்தெடுத்த தேதிக்கு வருகைப் பதிவு சமர்ப்பித்த வகுப்புகளின் எண்ணிக்கை.")}</span><progress aria-label="${translate("Submitted batch registers")}" value="${counted}" max="${groups.length||1}"></progress><b>${counted}/${groups.length} ${translate('submitted')}</b></div></section>
@@ -286,8 +287,9 @@ function navigate(pageName,batch='',day=''){
  if(dialog.open)dialog.close();
  closeDrawer();
  view=pageName;editingRegister=false;page=0;query='';status='';typeFilter='';batchFilter='';attendanceFilter='';rosterQuery='';
+ if(role==='Office Admin'&&pageName==='Batches'&&batch){view=pageName='Students';}
  selectedBatch=(pageName==='Batches'||pageName==='Attendance')?batch:'';
- registerDate=day||today();if(pageName==='Materials')batchFilter=batch;
+ registerDate=day||today();if(pageName==='Materials'||pageName==='Students')batchFilter=batch;
  render();window.scrollTo(0,0);
 }
 function render(){
@@ -525,7 +527,7 @@ document.addEventListener('click',e=>{
     case 'jump':sheet(translate('Search workspace'),`<label>${translate("Page or resource")}<input id="jumpQuery" autofocus placeholder="${translate("Search pages and study materials")}"></label><div class="jump-items" id="jumpList"></div>`);drawJump('');break;
     case 'pickDay':dashboardDay=id;render();document.querySelector('.summary-card')?.scrollIntoView({block:'start'});break;
     case 'openRegister':navigate('Attendance',id,dashboardDay);break;
-    case 'batchInsight':if(!scopeGroups().some(b=>b.id===id))break;if(menus[role].includes('Attendance'))navigate('Attendance',id,dashboardDay);else navigate('Batches',id);break;
+    case 'batchInsight':if(!scopeGroups().some(b=>b.id===id))break;if(role==='Office Admin')navigate('Students',id);else if(menus[role].includes('Attendance'))navigate('Attendance',id,dashboardDay);else navigate('Batches',id);break;
     case 'jumpMaterial':navigate('Materials',target.dataset.batch);query=id;materialsScreen();break;
     case 'enquiries':navigate('Students');status='Enquiry';studentsScreen();break;
     case 'allAlerts':sheet('Attendance follow-up',attendanceAlerts(dashboardDay||today(),scopeGroups()).map(alertRow).join(''));break;
@@ -536,7 +538,7 @@ document.addEventListener('click',e=>{
        return entry&&groups.some(b=>b.id===entry.batch)?`<div class="history-line"><span>${dateText(d)} · ${esc(batchName(entry.batch))}</span><b class="pill ${esc(entry.mark.toLowerCase())}">${esc(translate(entry.mark))}</b></div>`:'';}).join('');
       if(lines)sheet(student.name,lines);break;}
     case 'nav':navigate(id);break;
-    case 'batch':if(view!=='Batches'||(id&&!scopedBatches().some(b=>b.id===id)))return;selectedBatch=id;render();break;
+    case 'batch':if(view!=='Batches'||(id&&!scopedBatches().some(b=>b.id===id)))return;if(role==='Office Admin'&&id){navigate('Students',id);break;}selectedBatch=id;render();break;
     case 'edit':if(managesCampus())editStudent(id);break;
     case 'newBatch':if(managesCampus())newBatch();break;
     case 'category':typeFilter=id;materialsScreen();break;
