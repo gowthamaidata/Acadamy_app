@@ -91,3 +91,30 @@ button.info-tip:focus-visible{outline:2px solid currentColor;outline-offset:2px}
  .tabs + #results article .button{justify-self:start}
  .panel:has(> .tabs [data-action="category"]) .controls>input,.panel:has(> .tabs [data-action="category"]) .controls>select{width:100%;min-width:0}
 }
+
+/* Campus dashboard and material actions */
+:root:not([data-theme=dark]){--bg:#eaf0ec;--surface:#fcfdfc;--line:#d5e2db;--muted:#53655b;--hero:#173d35}
+.portal .workarea{min-width:0}
+.dashboard{align-items:start}
+.dashboard-grid{align-items:start}
+.dashboard .attention{background:var(--mint)}
+.summary-card{background:radial-gradient(ellipse at top right,#39786b,transparent 75%),var(--hero)}
+.summary-card .donut span{background:var(--hero)}
+.academy-updates{grid-column:1/-1;display:grid;gap:10px;min-width:0}
+.updates-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.updates-heading h2{font-size:1.125rem;margin:0}
+.update-banner{display:flex;align-items:flex-start;gap:12px;background:var(--mint);border:1px solid var(--line);border-inline-start:4px solid var(--green);border-radius:14px;padding:13px 15px}
+.update-banner.flag{background:var(--amber);border-inline-start-color:var(--gold)}
+.update-banner .icon-tile{flex:none}
+.update-banner h3,.update-banner p{margin:0;overflow-wrap:anywhere}
+.update-banner small{color:var(--muted)}
+.update-banner p{white-space:pre-wrap}
+.row-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+td>button+button{margin-inline-start:6px}
+.sheet-actions{margin-top:12px}
+.pdf-preview{display:grid;gap:12px}
+dialog:has(.pdf-preview){width:min(960px,95vw)}
+.pdf-preview object{width:100%;height:min(64vh,660px);border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.pdf-preview .button{justify-self:start}
+dialog textarea{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;resize:vertical}
+@media(max-width:760px){dialog:has(.pdf-preview){width:100%}.pdf-preview object{height:55dvh}td>button+button{margin-inline-start:0;margin-block-start:6px}}

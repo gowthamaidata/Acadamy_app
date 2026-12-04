@@ -4,7 +4,7 @@ const dialog = document.querySelector('#dialog');
 const form = document.querySelector('#form');
 const storeKey = 'chanakya-campus-demo-v1';
 const roles = ['Office Admin', 'Faculty', 'Student', 'Correspondent'];
-const types = ['Notes', 'Question papers', 'Test materials', 'Videos'];
+const types = ['Notes', 'Question papers', 'Test materials', 'Videos', 'Study Material'];
 const course = 'TNPSC Group IV';
 let seed, data, role, person, view, selectedBatch, page, query, status, batchFilter, typeFilter;
 const menus = {
@@ -36,7 +36,11 @@ let rosterQuery = '';
 const scopedBatches = () => data.batches.filter(b=>role!=='Faculty'||facultyFor(b)===person);
 let registerDate=today(), attendanceFilter='';
 
-let noticeTimer;
+let noticeTimer, previewUrl;
+
+dialog.addEventListener('close',()=>{
+  if(previewUrl && !dialog.open){URL.revokeObjectURL(previewUrl);previewUrl=undefined;}
+});
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button = (label, action, value='', primary=false) => `<button type="button" data-action="${action}" data-id="${esc(value)}" class="${primary?'primary':''}">${esc(translate(label))}</button>`;
@@ -208,6 +212,27 @@ function panelTitle(name,title,detail=''){
 function correspondentFollowUp(alerts){return `<section class="surface">${panelTitle('trend','Attendance follow-up','Below 75% of marked sessions · last 7 days')}${alerts.length?alerts.slice(0,3).map(a=>alertRow(a)).join('')+(alerts.length>3?`<button class="text-btn" data-action="allAlerts">${navLocale==='ta'?`அனைத்து ${alerts.length} மாணவர்களையும் பார்க்க`:`View all ${alerts.length} students`} ${icon('arrow',14)}</button>`:''):`<p class="empty">${translate("No students below 75% in the recorded sessions.")}</p>`}</section>`;}
 function correspondentWeek(week){return `<section class="surface">${panelTitle('trend','Seven-day attendance','Select a day to explore its registers')}<div class="trend-week">${week}</div></section>`;}
 function academyAboutCard(){return `<section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${button('Add achievement','achievement')}</div></section>`;}
+function academyUpdates(){
+ const announcements=data.announcements||[], achievements=data.achievements||[];
+ const canAnnounce=managesCampus();
+ if(!announcements.length&&!achievements.length&&!canAnnounce)return '';
+ const items=[
+   ...announcements.map(a=>({...a,label:'Announcement',symbol:'bell'})),
+   ...achievements.map(a=>({...a,label:'Achievement',symbol:'flag'}))
+ ];
+ return `<section class="academy-updates" aria-label="${translate('Academy updates')}">
+   <div class="updates-heading"><h2>${translate('Academy updates')}</h2>${canAnnounce?button('Publish announcement','announcement'):''}</div>
+   ${items.map(a=>`<article class="update-banner ${a.symbol}"><span class="icon-tile">${icon(a.symbol)}</span><div><small>${translate(a.label)}</small><h3>${esc(a.title)}</h3><p>${esc(a.detail)}</p></div></article>`).join('') || empty('No announcements or achievements published yet.')}
+ </section>`;
+}
+function whatsappLink(student,message,label='Open WhatsApp draft'){
+ const phone=student?.whatsapp;
+ return /^[6-9][0-9]{9}$/.test(phone||'')?`<a class="button whatsapp-link" href="https://wa.me/91${phone}?text=${esc(encodeURIComponent(message))}" target="_blank" rel="noopener noreferrer">${translate(label)}</a>`:'';
+}
+function attendanceDraft(id,mark,day){
+ const student=findStudent(id);
+ return whatsappLink(student,`Hi ${student?.name}, your Chanakya’s IAS Academy attendance for ${dateText(day)} was marked ${mark.toLowerCase()}.`);
+}
 function infoTip(id,en,ta) {
  const tamil = navLocale === 'ta';
  return `<button type="button" class="info-tip" popovertarget="${id}" aria-label="${tamil?'விளக்கம்':'More information'}">ⓘ</button><div class="info-panel" id="${id}" popover><p>${tamil?ta:en}</p><button type="button" popovertarget="${id}" popovertargetaction="hide">${tamil?'சரி':'Got it'}</button></div>`;
@@ -253,6 +278,7 @@ function dashboard(){
  <div class="attendance-metric"><div class="donut" style="--percent:${stats.rate||0}%" aria-hidden="true"><span>${icon('Attendance',26)}</span></div><div><small class="kicker">${translate("ATTENDANCE RATE")}</small><div class="metric-value">${stats.rate??'—'}${stats.rate!==null?'<small>%</small>':''}</div><div class="pills"><span class="pill present">${stats.present} ${translate('present')}</span>${stats.late?`<span class="pill late">${stats.late} ${translate('late')}</span>`:''}<span class="pill absent">${stats.absent} ${translate('absent')}</span></div></div></div>
  <div class="progress-foot"><span>${translate("Batch registers")} ${infoTip("register-help","Batches with attendance submitted for the selected date.","தேர்ந்தெடுத்த தேதிக்கு வருகைப் பதிவு சமர்ப்பித்த வகுப்புகளின் எண்ணிக்கை.")}</span><progress aria-label="${translate("Submitted batch registers")}" value="${counted}" max="${groups.length||1}"></progress><b>${counted}/${groups.length} ${translate('submitted')}</b></div></section>
  ${tasks.length || role==="Correspondent" ? `<section class="attention"><h2 class="section-cap">${icon('spark',15)} ${translate("Needs your attention")}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>` : ""}
+ ${academyUpdates()}
  <div class="dashboard-grid ${role==='Correspondent'?'':'single'}"><section class="surface">${panelTitle('Batches',role==='Student'?'My batch':'Batch overview',dateText(day))}<div class="heat-grid">${groups.map(b=>{
  const r=attendanceStats(rows.filter(s=>s.batch===b.id)),submitted=!!data.registers?.[day]?.[b.id];
  return `<button class="heat ${r.rate===null?'pending':r.rate>=90?'mint':'amber'}" data-action="batchInsight" data-id="${esc(b.id)}"><span><strong>${esc(b.name)}</strong><b>${r.rate===null?'—':r.rate+'%'}</b></span><small>${r.total?`${r.present+r.late}/${r.total} ${translate('in class')}`:translate('Awaiting register')} · ${translate(submitted?'Submitted':'Pending')}</small></button>`;
@@ -364,7 +390,7 @@ function drawRoster() {
   const q=rosterQuery.trim().toLowerCase();
   const list=rows.filter(s=>(!attendanceFilter || s.mark===attendanceFilter) && (s.name+' '+s.id).toLowerCase().includes(q));
   document.querySelector('#registerRoster').innerHTML=list.length?list.map(s=>`<article class="roster-entry"><div><strong>${esc(s.name)}</strong><small>${esc(s.id)} · ${esc(batchName(s.batch))}</small></div>
-    ${open?`<div class="segments" role="group" aria-label="Attendance for ${esc(s.name)}">${['Present','Late','Absent'].map(m=>`<button data-action="mark" data-student="${esc(s.id)}" data-id="${m}" class="${m.toLowerCase()}" aria-pressed="${s.mark===m}">${translate(m)}</button>`).join('')}</div>`:`<span class="badge ${s.mark.toLowerCase()}">${esc(translate(s.mark))}</span>`}</article>`).join(''):empty('No students match this selection.');
+    ${open?`<div class="segments" role="group" aria-label="Attendance for ${esc(s.name)}">${['Present','Late','Absent'].map(m=>`<button data-action="mark" data-student="${esc(s.id)}" data-id="${m}" class="${m.toLowerCase()}" aria-pressed="${s.mark===m}">${translate(m)}</button>`).join('')}</div>`:`<div class="row-actions"><span class="badge ${s.mark.toLowerCase()}">${esc(translate(s.mark))}</span>${stamp&&canMark()&&['Absent','Late'].includes(s.mark)?attendanceDraft(s.id,s.mark,registerDate):''}</div>`}</article>`).join(''):empty('No students match this selection.');
 }
 function updateDraft(id, mark) {
   if (!editable() || !marks.includes(mark) || !attendanceRows(registerDate,selectedBatch).some(s=>s.id===id)) return;
@@ -384,7 +410,9 @@ function submitRegister() {
   if (!editable()) return;
   const rows=registerRows();
   if(!rows.length || rows.some(s=>!marks.includes(s.mark))) return;
-  const expected=JSON.stringify(attendanceRows(registerDate,selectedBatch));
+  const previous=attendanceRows(registerDate,selectedBatch);
+  const expected=JSON.stringify(previous);
+  const expectedMarks=new Set(previous.map(row=>row.id+':'+row.mark));
   const stamp=data.registers?.[registerDate]?.[selectedBatch]?.time;
   try {
     save(next=>{
@@ -399,6 +427,9 @@ function submitRegister() {
     });
     registerDrafts.delete(draftKey()); editingRegister=false;
     tell('Attendance register submitted');
+    const alerts=rows.filter(row=>['Late','Absent'].includes(row.mark)&&!expectedMarks.has(row.id+':'+row.mark))
+      .map(row=>({row,link:attendanceDraft(row.id,row.mark,registerDate)})).filter(item=>item.link);
+    if(alerts.length)sheet('Attendance WhatsApp drafts',alerts.map(({row,link})=>`<div class="history-line"><span>${esc(row.name)} · ${translate(row.mark)}</span>${link}</div>`).join(''));
   } catch(error) {
     data=loadData(); tell(error.message);
   }
@@ -412,7 +443,7 @@ function studentsScreen() {
 function studentResults() {
   const matches=data.students.filter(s=>(!status || status===(s.batch?'Admitted':'Enquiry'))&&(!batchFilter || s.batch===batchFilter)&&[s.id,s.name,s.phone].some(v=>v.toLowerCase().includes(query.trim().toLowerCase())));
   page=Math.min(page,Math.max(0,Math.ceil(matches.length/12)-1));
-  document.querySelector('#results').innerHTML=matches.length?`<div class="scroll"><table><thead><tr><th>${translate("Student")}</th><th>${translate("Batch")}</th><th>${translate("Status")}</th><th>${translate("Action")}</th></tr></thead><tbody>${matches.slice(page*12,page*12+12).map(s=>`<tr><td><strong>${esc(s.name)}</strong><br><small>${esc(s.id)} · ${esc(s.phone)}</small></td><td>${esc(batchName(s.batch))}</td><td><span class="badge ${s.batch?'':'pending'}">${translate(s.batch?'Admitted':'Enquiry')}</span></td><td>${managesCampus()?button(s.batch?'Edit':'Review / admit','edit',s.id):esc(s.id)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><button data-action="prev" ${page===0?'disabled':''}>${translate("Previous")}</button><span>${page*12+1}–${Math.min(page*12+12,matches.length)} of ${matches.length}</span><button data-action="next" ${(page+1)*12>=matches.length?'disabled':''}>${translate("Next")}</button></div>`:empty('No matching students. Try another name or filter.');
+  document.querySelector('#results').innerHTML=matches.length?`<div class="scroll"><table><thead><tr><th>${translate("Student")}</th><th>${translate("Batch")}</th><th>${translate("Status")}</th><th>${translate("Action")}</th></tr></thead><tbody>${matches.slice(page*12,page*12+12).map(s=>`<tr><td><strong>${esc(s.name)}</strong><br><small>${esc(s.id)} · ${esc(s.phone)}</small></td><td>${esc(batchName(s.batch))}</td><td><span class="badge ${s.batch?'':'pending'}">${translate(s.batch?'Admitted':'Enquiry')}</span></td><td>${managesCampus()?button(s.batch?'Edit':'Review / admit','edit',s.id)+(!s.batch&&s.whatsapp?button('WhatsApp follow-up','enquiryDraft',s.id):''):esc(s.id)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><button data-action="prev" ${page===0?'disabled':''}>${translate("Previous")}</button><span>${page*12+1}–${Math.min(page*12+12,matches.length)} of ${matches.length}</span><button data-action="next" ${(page+1)*12>=matches.length?'disabled':''}>${translate("Next")}</button></div>`:empty('No matching students. Try another name or filter.');
 }
 function batchesScreen() {
   const batch=data.batches.find(b=>b.id===selectedBatch);
@@ -437,11 +468,32 @@ function youtubeLink(value) {
   }
   return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? url.href : '';
 }
+function isUploadedPdf(url){
+ return /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(url||'');
+}
+function isSamplePdf(url){
+ return seed.materials.some(item=>item.type!=='Videos'&&item.url===url);
+}
+function previewMaterial(id){
+ const item=data.materials.find(m=>m.id===id&&m.type!=='Videos'&&scopeGroups().some(b=>b.id===m.batch));
+ if(!item||(!isSamplePdf(item.url)&&!isUploadedPdf(item.url)))return;
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ previewUrl=undefined;
+ if(isUploadedPdf(item.url)){
+   const bytes=Uint8Array.from(atob(item.url.split(',')[1]),c=>c.charCodeAt(0));
+   previewUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+ }
+ sheet(item.title,`<div class="pdf-preview"><object data="${esc(previewUrl||item.url)}" type="application/pdf" aria-label="${esc(item.title)}"><p>${translate('This browser cannot display the PDF inline.')}</p></object>${downloadPdf(item)}</div>`);
+}
+function downloadPdf(item){
+ return `<a class="button" href="${esc(item.url)}" download="${esc('Group-IV-'+item.title.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.pdf')}">${translate('Download PDF ↓')}</a>`;
+}
 function materialRows(items) {
   return items.length?[...items].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>{
     const video=m.type==='Videos';
-    const valid=video ? youtubeLink(m.url) : seed.materials.some(item=>item.type !== 'Videos' && item.url===m.url) || ( /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(m.url));
-    return `<article class="row"><div><small class="tag">${esc(translate(m.type))} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div>${valid?`<a class="button" href="${esc(m.url)}" ${video?'target="_blank" rel="noopener noreferrer"':`download="${esc('Group-IV-'+m.title.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.pdf')}"`}>${translate(video?'Watch on YouTube ↗':'Download PDF ↓')}</a>`:video?`<small class="meta">${translate("YouTube link required")}</small>`:''}</article>`;
+    const actions=video?(youtubeLink(m.url)?`<a class="button" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${translate('Watch on YouTube ↗')}</a>`:`<small class="meta">${translate('YouTube link required')}</small>`):
+      (isSamplePdf(m.url)||isUploadedPdf(m.url))?button('View PDF','previewMaterial',m.id)+downloadPdf(m):'';
+    return `<article class="row"><div><small class="tag">${esc(translate(m.type))} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div><div class="row-actions">${actions}</div></article>`;
   }).join(''):empty('No materials here yet.');
 }
 function materialsScreen() {
@@ -472,10 +524,37 @@ function requiredText(fd,key) {
 }
 function editStudent(id){
   const s=findStudent(id);
-  modal(s?'Student record':'Register student',`${textField('Full name','name',s?.name)}${textField('Mobile number','phone',s?.phone,'type="tel" pattern="[0-9]{10}" title="Enter 10 digits"')}<label>${translate("Course")}<input value="${course}" readonly></label><label>${translate("Admission / batch")}<select name="batch"><option value="">${translate("Enquiry · awaiting admission")}</option>${batchOptions(s?.batch)}</select></label>`,'Save record',fd=>{
-    const values={name:requiredText(fd,'name'),phone:requiredText(fd,'phone'),batch:fd.get('batch'),course};
-    save(next=>{const existing=next.students.find(x=>x.id===id);if(existing)Object.assign(existing,values);else next.students.unshift({...values,id:'CA-'+String(Math.max(...next.students.map(x=>Number(x.id.slice(3))))+1).padStart(3,'0')});});tell('Student record saved');
+  modal(s?'Student record':'Register student',`${textField('Full name','name',s?.name)}${textField('Mobile number','phone',s?.phone,'type="tel" pattern="[0-9]{10}" title="Enter 10 digits"')}<label>${translate('WhatsApp number (optional)')}<input name="whatsapp" type="tel" pattern="[6-9][0-9]{9}" maxlength="10" title="Enter a 10-digit Indian mobile number" value="${esc(s?.whatsapp)}"></label><label>${translate("Course")}<input value="${course}" readonly></label><label>${translate("Admission / batch")}<select name="batch"><option value="">${translate("Enquiry · awaiting admission")}</option>${batchOptions(s?.batch)}</select></label>`,'Save record',fd=>{
+    const values={name:requiredText(fd,'name'),phone:requiredText(fd,'phone'),batch:fd.get('batch'),whatsapp:String(fd.get('whatsapp')||''),course};
+    save(next=>{const existing=next.students.find(x=>x.id===id);if(!values.batch&&values.whatsapp)values.enquiryStart=(existing&&!existing.batch&&existing.whatsapp===values.whatsapp&&existing.enquiryStart)||today();
+      else values.enquiryStart='';
+      if(existing)Object.assign(existing,values);else next.students.unshift({...values,id:'CA-'+String(Math.max(...next.students.map(x=>Number(x.id.slice(3))))+1).padStart(3,'0')});});tell('Student record saved');
   });
+}
+function enquiryDraft(id){
+ const student=findStudent(id);
+ if(!managesCampus()||!student?.whatsapp||student.batch)return;
+ const start=student.enquiryStart;
+ const dates=start?Array.from({length:15},(_,i)=>dateShift(start,(i+1)*2)):[];
+ const choices=[
+   ...(data.announcements||[]).map(a=>[a.title,a.title+' — '+a.detail]),
+   ...(data.achievements||[]).map(a=>[a.title,a.title+' — '+a.detail])
+ ];
+ const defaultMessage=`Hi ${student.name}, thank you for enquiring about Chanakya’s IAS Academy. Reply here if you’d like help with admission or batch details.`;
+ const links=message=>message.trim()?whatsappLink(student,message):'';
+ sheet(student.name,`<p>${translate('Admission follow-up')}</p>
+   ${dates.length?`<details><summary>${translate('Suggested dates (every two days)')}</summary><p>${dates.map(day=>dateText(day)).join(' · ')}</p></details>`:''}
+   ${choices.length?`<label>${translate('Academy updates')}<select id="enquiryUpdate">${options([['','Choose an update'],...choices.map(([title],i)=>[String(i),title])])}</select></label>`:''}
+   <label>${translate('WhatsApp message or brochure link')}<textarea id="enquiryMessage" rows="5" maxlength="1800">${esc(defaultMessage)}</textarea></label>
+   <div id="enquiryLink">${links(defaultMessage)}</div>`);
+ const message=form.querySelector('#enquiryMessage');
+ const updateLink=()=>{form.querySelector('#enquiryLink').innerHTML=links(message.value);};
+ message.addEventListener('input',updateLink);
+ form.querySelector('#enquiryUpdate')?.addEventListener('change',event=>{
+   const update=choices[event.target.value];
+   message.value=update?defaultMessage+'\n\n'+update[1]:defaultMessage;
+   updateLink();
+ });
 }
 function newBatch(){
   modal('Create batch',`<p class="meta">${course}</p>${textField('Batch name','name')}<label>${translate("Assigned faculty")}<select name="mentor">${options(mentors.map(m=>[m,m]))}</select></label>`,'Create batch',fd=>{
@@ -536,7 +615,10 @@ document.addEventListener('click',e=>{
       if(!student||(role==='Student'&&id!==person))break;
       const lines=Array.from({length:7},(_,i)=>{const d=dateShift(dashboardDay||today(),-i), entry=data.attendance?.[d]?.[id];
        return entry&&groups.some(b=>b.id===entry.batch)?`<div class="history-line"><span>${dateText(d)} · ${esc(batchName(entry.batch))}</span><b class="pill ${esc(entry.mark.toLowerCase())}">${esc(translate(entry.mark))}</b></div>`:'';}).join('');
-      if(lines)sheet(student.name,lines);break;}
+      const alert=attendanceAlerts(dashboardDay||today(),groups).find(a=>a.id===id);
+      const end=dashboardDay||today();
+      const followUp=alert&&role==='Correspondent'?whatsappLink(student,`Hi ${student.name}, your Chanakya’s IAS Academy attendance from ${dateText(dateShift(end,-6))} to ${dateText(end)} was ${alert.attended} of ${alert.total} marked sessions (${alert.pct}%). Please contact the academy if you need help attending class.`):'';
+      if(lines)sheet(student.name,lines+(followUp?`<div class="row-actions sheet-actions">${followUp}</div>`:''));break;}
     case 'nav':navigate(id);break;
     case 'batch':if(view!=='Batches'||(id&&!scopedBatches().some(b=>b.id===id)))return;if(role==='Office Admin'&&id){navigate('Students',id);break;}selectedBatch=id;render();break;
     case 'edit':if(managesCampus())editStudent(id);break;
@@ -547,6 +629,9 @@ document.addEventListener('click',e=>{
     case 'submitRegister': submitRegister();break;
     case 'editRegister': if(canMark()&&selectedBatch){editingRegister=true;attendanceScreen();}break;
     case 'achievement':if(role==='Correspondent')modal('Add achievement',textField('Achievement','title')+textField('Student or milestone details','detail'),'Publish achievement',fd=>save(next=>(next.achievements=next.achievements||[]).unshift({title:requiredText(fd,'title'),detail:requiredText(fd,'detail')})));break;
+    case 'announcement':if(managesCampus())modal('Publish announcement',textField('Title','title')+`<label>${translate('Announcement')}<textarea name="detail" required rows="4" maxlength="500"></textarea></label>`,'Publish announcement',fd=>save(next=>(next.announcements=next.announcements||[]).unshift({title:requiredText(fd,'title'),detail:requiredText(fd,'detail')})));break;
+    case 'previewMaterial':if(view==='Materials')previewMaterial(id);break;
+    case 'enquiryDraft':enquiryDraft(id);break;
     case 'publish':if(canPublish())publish(id);break;
     case 'next':page++;studentResults();break;
     case 'prev':page--;studentResults();break;
