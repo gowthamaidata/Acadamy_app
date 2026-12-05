@@ -9,11 +9,11 @@ const course = 'TNPSC Group IV';
 let seed, data, role, person, view, selectedBatch, page, query, status, batchFilter, typeFilter;
 const menus = {
   'Office Admin':['Home','Students','Batches','Materials'],
-  Faculty:['Home','Batches','Attendance','Materials'],
-  Student:['Home','Materials','Attendance'],
+  Faculty:['Home','Batches','Attendance','Materials','Tests'],
+  Student:['Home','Materials','Attendance','Tests'],
   Correspondent:['Home','Attendance','Students','Batches','Materials']
 };
-const labels = {Home:'Home',Students:'Onboard students',Batches:'Batch management',Materials:'Material management',Attendance:'Attendance'};
+const labels = {Home:'Home',Students:'Onboard students',Batches:'Batch management',Materials:'Material management',Attendance:'Attendance',Tests:'Tests'};
 const symbols = {Home:'⌂',Students:'♙',Batches:'▦',Materials:'▤',Attendance:'✓'};
 const marks = ['Present','Absent','Late'];
 const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date());
@@ -22,7 +22,7 @@ const canPublish = () => role === 'Correspondent' || role === 'Faculty';
 const canMark = () => role === 'Faculty' || role === 'Correspondent';
 const mentors = ['Anitha R.', 'Saravanan K.'];
 const facultyFor = batch => batch.mentor || (batch.id === 'evening' ? mentors[1] : mentors[0]);
-const tamil = {Home:'முகப்பு', Students:'மாணவர் சேர்க்கை', Batches:'வகுப்புகள்', Materials:'பாட வளங்கள்', Attendance:'வருகைப் பதிவு'};
+const tamil = {Home:'முகப்பு', Students:'மாணவர் சேர்க்கை', Batches:'வகுப்புகள்', Materials:'பாட வளங்கள்', Attendance:'வருகைப் பதிவு', Tests:'தேர்வுகள்'};
 const roleInfo = {
   'Office Admin':['Admissions & records','Manage enquiries, onboard aspirants and organise batches.'],
   Faculty:['Teaching & attendance','Mark the register and share resources with your batch.'],
@@ -36,7 +36,7 @@ let rosterQuery = '';
 const scopedBatches = () => data.batches.filter(b=>role!=='Faculty'||facultyFor(b)===person);
 let registerDate=today(), attendanceFilter='';
 
-let noticeTimer, previewUrl;
+let noticeTimer, previewUrl, releaseTimer;
 
 dialog.addEventListener('close',()=>{
   if(previewUrl && !dialog.open){URL.revokeObjectURL(previewUrl);previewUrl=undefined;}
@@ -52,6 +52,9 @@ const empty = msg => `<p class="empty">${esc(translate(msg))}</p>`;
 function loadData() {
   const raw = localStorage.getItem(storeKey);
   const saved = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(seed));
+  if (!saved.batches.some(batch=>batch.id==='weekend'||batch.name.trim().toLowerCase()==='weekend batch')) {
+    saved.batches.push({id:'weekend',name:'Weekend Batch',course});
+  }
   for (const item of saved.materials) {
     if (item.url === 'assets/percentage-lesson.mp4') {
       const replacement = seed.materials.find(sample => sample.id === item.id);
@@ -88,6 +91,7 @@ function pageTitle(id){
  return labels[id];
 }
 const iconPaths = {
+  Tests:'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4',
   book:'M3 5.5c3.4-1.2 6.4-.6 9 1.3 2.6-1.9 5.6-2.5 9-1.3v13c-3.2-.9-6.2-.5-9 1.3-2.8-1.8-5.8-2.2-9-1.3z M12 7v12',
   Home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   Attendance:'M3.5 6h17v15h-17z M7 3v5 M17 3v5 M4 11h16 M8.5 15.5l2 2 4.5-4.5',
@@ -116,7 +120,7 @@ function icon(name,size=20) {
 }
 const avatarIcon={'Office Admin':'Students',Correspondent:'Correspondent',Faculty:'Batches',Student:'book'};
 const roleHints={Correspondent:'Academy oversight',Faculty:'Teaching & registers','Office Admin':'Admissions & records',Student:'My learning space'};
-const navShort={Home:'Dashboard',Students:'Students',Batches:'Batches',Materials:'Library',Attendance:'Attendance'};
+const navShort={Home:'Dashboard',Students:'Students',Batches:'Batches',Materials:'Library',Attendance:'Attendance',Tests:'Tests'};
 const demoNames={Correspondent:'Revathi S.','Office Admin':'Priya K.'};
 const accessRoles=['Correspondent','Office Admin','Faculty','Student'];
 let loginChoice='Correspondent', dashboardDay='', theme=localStorage.getItem('academy-appearance')||'light';
@@ -255,6 +259,11 @@ function dashboard(){
  if(n)tasks.push(task('Students','Review enquiries',navLocale==='ta'?n+' சேர்க்கைகள் நிலுவையில்':n+' awaiting admission','enquiries'));
  }
  if(role==='Student'||role==='Faculty')tasks.push(task('Materials','Open study materials',data.materials.filter(m=>scope.has(m.batch)).length+(navLocale==='ta'?' பாட வளங்கள்':' resources in your batches'),'nav','Materials'));
+ if(role==='Student') {
+   for(const test of visibleTests().slice(0,3)) {
+     tasks.unshift(task('bell',test.title,test.teacher+' · '+testStartText(test.startsAt),'testNotice',test.id));
+   }
+ }
 
  const week=Array.from({length:7},(_,i)=>{
    const date=dateShift(today(),i-6);
@@ -319,17 +328,19 @@ function navigate(pageName,batch='',day=''){
  render();window.scrollTo(0,0);
 }
 function render(){
+ clearTimeout(releaseTimer);
  closeDrawer();
  setChrome();
  if(!role){app.innerHTML=loginScreen();return;}
  const active=menus[role];
  const item=(k,short=false)=>`<button data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}>${icon(k)}<span>${esc(short?menuText(k):navLocale==='ta'?tamil[k]:k==='Home'?'Dashboard':pageTitle(k))}</span></button>`;
  const dock=active.slice(0,4);
- const actions=view==='Students'&&managesCampus()?button('Onboard student','edit','',true):view==='Batches'&&managesCampus()?button('Create batch','newBatch','',true):view==='Materials'&&canPublish()?button('Add material','publish','',true):'';
+ const actions=view==='Tests'&&role==='Faculty'&&scopedBatches().length?button('Schedule test','scheduleTest','',true):
+  view==='Students'&&managesCampus()?button('Onboard student','edit','',true):view==='Batches'&&managesCampus()?button('Create batch','newBatch','',true):view==='Materials'&&canPublish()?button('Add material','publish','',true):'';
  app.innerHTML=`<div class="portal"><aside><small class="kicker">${translate("WORKSPACE")}</small><strong class="sidebar-role">${esc(translate(role))}</strong><nav aria-label="${translate("Main navigation")}">${active.map(k=>item(k)).join('')}</nav><button class="aside-switch" data-action="switch">${icon('logout',17)} ${translate('Switch role')}</button></aside>
  <div class="workarea">${view==='Home'?'':`<div class="heading"><div><small class="kicker">${esc(translate(role))} · TNPSC Group IV</small><h1>${esc(translate(pageTitle(view)))}</h1></div>${actions}</div>`}<section id="content"></section></div>
  <nav class="dock" aria-label="${translate("Mobile navigation")}">${dock.map(k=>item(k,true)).join('')}<button data-action="drawer">${icon('more')}<span>${navLocale==='ta'?'மேலும்':'More'}</span></button></nav></div>`;
- const screens={Students:studentsScreen,Batches:batchesScreen,Materials:materialsScreen,Attendance:attendanceScreen};
+ const screens={Students:studentsScreen,Batches:batchesScreen,Materials:materialsScreen,Attendance:attendanceScreen,Tests:testsScreen};
  if(view==='Home')document.querySelector('#content').innerHTML=dashboard();else screens[view]();
 }
 function attendanceRows(date, batch, source=data) {
@@ -504,6 +515,59 @@ function materialResults() {
   const batch=role==='Student'?findStudent(person)?.batch:batchFilter;
   document.querySelector('#results').innerHTML=materialRows(data.materials.filter(m=>(role!=='Faculty'||scopedBatches().some(b=>b.id===m.batch))&&(role==='Student'?Boolean(batch) && m.batch===batch:!batch||m.batch===batch)&&(!typeFilter||m.type===typeFilter)&&(m.title+' '+m.subject).toLowerCase().includes(query.trim().toLowerCase())));
 }
+function visibleTests() {
+  if (role!=='Student'&&role!=='Faculty') return [];
+  const batches = new Set(scopeGroups().map(batch=>batch.id));
+  return (data.tests||[]).filter(test=>batches.has(test.batch));
+}
+
+function testStartText(startsAt) {
+  const formatter = new Intl.DateTimeFormat(navLocale==='ta'?'ta-IN':'en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
+  return formatter.format(new Date(startsAt))+' IST';
+}
+
+function testsScreen() {
+  clearTimeout(releaseTimer);
+  const now = Date.now();
+  const tests = visibleTests().sort((a,b)=>a.startsAt-b.startsAt);
+  const rows = tests.map(test=>{
+    const released = test.startsAt<=now;
+    const action = released&&role==='Student'?button('View test','viewTest',test.id,true):'';
+    const state = esc(translate(released?'Available':'Scheduled'));
+    const details = [batchName(test.batch),testStartText(test.startsAt),test.teacher].map(esc).join(' · ');
+    return '<article class="row" id="test-'+esc(test.id)+'" tabindex="-1"><div><small class="tag">'+state+'</small><h3>'+esc(test.title)+'</h3><p class="meta">'+details+'</p></div><div class="row-actions">'+action+'</div></article>';
+  }).join('');
+  document.querySelector('#content').innerHTML = '<div class="panel">'+(rows||empty('No tests scheduled yet.'))+'</div>';
+  const next = role==='Student'&&tests.find(test=>test.startsAt>now);
+  if (next) releaseTimer = setTimeout(testsScreen,Math.min(next.startsAt-now,2147483647));
+}
+
+function scheduleTest() {
+  if (role!=='Faculty'||view!=='Tests'||!scopedBatches().length) return;
+  const fields = textField('Test title','title')+
+    '<label>'+translate('Batch')+'<select name="batch" required>'+batchOptions()+'</select></label>'+
+    '<label>'+translate('Start date and time (IST)')+'<input name="startsAt" type="datetime-local" required></label>'+
+    '<label>'+translate('Question paper PDF (up to 1.5 MB)')+'<input name="file" type="file" accept=".pdf,application/pdf" required></label>';
+  modal('Schedule test',fields,'Schedule test',async fd=>{
+    const test = {
+      id:newDemoId(),
+      title:requiredText(fd,'title'),
+      batch:fd.get('batch'),
+      teacher:person,
+      startsAt:Date.parse(requiredText(fd,'startsAt')+':00+05:30')
+    };
+    if (!scopedBatches().some(batch=>batch.id===test.batch)) throw Error('Select an assigned batch.');
+    if (!Number.isFinite(test.startsAt)||test.startsAt<=Date.now()) throw Error('Choose a future date and time.');
+    test.url = await uploadedPdf(fd.get('file'));
+    if (test.startsAt<=Date.now()) throw Error('Choose a future date and time.');
+    save(next=>{
+      next.tests ??= [];
+      next.tests.unshift(test);
+    });
+    tell('Test scheduled. The batch can see it now.');
+  });
+}
+
 function modal(title, fields, action, submit) {
   form.innerHTML=`<h2>${esc(translate(title))}</h2>${fields}<p class="error" role="alert"></p><div class="buttons" style="margin-top:18px"><button class="primary" type="submit">${esc(translate(action))}</button>${button('Cancel','cancel')}</div>`;
   form.onsubmit=async event=>{
@@ -562,6 +626,17 @@ function newBatch(){
     save(next=>{if(next.batches.some(b=>b.name.toLowerCase()===name.toLowerCase()))throw Error('A batch with this name already exists.');next.batches.push({id:newDemoId(),name,course,faculty:'Faculty',mentor:fd.get('mentor')});});tell('Batch created');
   });
 }
+async function uploadedPdf(file) {
+  if (file?.size>1.5*1024*1024) throw Error('Choose a PDF under 1.5 MB.');
+  if (!file||!(await file.slice(0,5).text()).startsWith('%PDF-')) throw Error('Please choose a valid PDF file.');
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve('data:application/pdf;base64,'+reader.result.split(',')[1]);
+    reader.onerror=()=>reject(Error('Could not read the PDF. Try again.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 function publish(id){
   modal('Add study material',`<label>${translate("Publish to batch")}<select name="batch">${batchOptions(id)}</select></label>${textField('Title','title')}${textField('Subject','subject')}<label>${translate("Material type")}<select name="type">${options(types.map(t=>[t,t]),'Notes')}</select></label><div id="source"></div>`,'Publish material',async fd=>{
     const material={id:newDemoId(),date:new Date().toISOString(),title:requiredText(fd,'title'),subject:requiredText(fd,'subject'),batch:fd.get('batch'),type:fd.get('type')};
@@ -570,9 +645,8 @@ function publish(id){
       material.url=youtubeLink(requiredText(fd,'url'));
       if (!material.url) throw Error('Paste a YouTube video link, for example https://youtu.be/VIDEO_ID.');
     }else{
-      const file=fd.get('file');if(file.size>1.5*1024*1024)throw Error('Choose a PDF under 1.5 MB.');
-      if(!(await file.slice(0,5).text()).startsWith('%PDF-'))throw Error('Please choose a valid PDF file.');
-      material.url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve('data:application/pdf;base64,'+reader.result.split(',')[1]);reader.onerror=()=>reject(Error('Could not read the PDF. Try again.'));reader.readAsDataURL(file);});
+      const file=fd.get('file');
+      material.url=await uploadedPdf(file);
       material.size=file.size;
     }
     save(next=>next.materials.unshift(material));tell(navLocale==='ta'?batchName(material.batch)+' வகுப்பில் வெளியிடப்பட்டது':'Published to '+batchName(material.batch));
@@ -633,6 +707,19 @@ document.addEventListener('click',e=>{
     case 'previewMaterial':if(view==='Materials')previewMaterial(id);break;
     case 'enquiryDraft':enquiryDraft(id);break;
     case 'publish':if(canPublish())publish(id);break;
+    case 'scheduleTest':scheduleTest();break;
+    case 'testNotice':
+      if (role==='Student'&&visibleTests().some(test=>test.id===id)) {
+        navigate('Tests');
+        document.getElementById('test-'+id)?.focus();
+      }
+      break;
+    case 'viewTest':{
+      if (role!=='Student'||view!=='Tests') break;
+      const test=visibleTests().find(item=>item.id===id&&item.startsAt<=Date.now()&&isUploadedPdf(item.url));
+      if(test) sheet(test.title,'<p>'+esc(testStartText(test.startsAt))+'</p>'+downloadPdf(test));
+      break;
+    }
     case 'next':page++;studentResults();break;
     case 'prev':page--;studentResults();break;
   }
