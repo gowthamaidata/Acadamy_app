@@ -310,11 +310,15 @@ function closeDrawer(){
  document.querySelector('#campus-drawer')?.remove();
  document.body.classList.remove('drawer-open');
 }
+function groupedNavigation(items, renderItem){
+ const groups=[['Every Day','தினசரி',['Home','Attendance','Announcements']],['Academics','கல்வி',['Batches','Materials','Tests']],['People','மாணவர்கள்',['Students']],['Office','அலுவலகம்',['Fees']]];
+ return groups.map(([title,ta,keys])=>{const visible=keys.filter(k=>items.includes(k));return visible.length?`<section class="nav-group"><small class="drawer-section">${navLocale==='ta'?ta:title}</small>${visible.map(renderItem).join('')}</section>`:'';}).join('');
+}
 function openDrawer(){
  if(!role)return;
  closeDrawer();
- const items=menus[role].map(k=>`<button type="button" data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}>${icon(k,21)}<span>${esc(menuText(k))}</span></button>`).join('');
- document.body.insertAdjacentHTML('beforeend',`<div id="campus-drawer" class="drawer-shell"><button class="drawer-backdrop" data-action="closeDrawer" aria-label="${translate('Close')}"></button><nav class="drawer-panel" aria-label="${translate('Main navigation')}"><div class="drawer-top"><span class="drawer-logo">${icon('book',24)}</span><div><strong>Chanakya’s</strong><small>TNPSC Group IV</small></div><button class="drawer-close" data-action="closeDrawer" aria-label="${translate('Close')}">×</button></div><span class="drawer-demo">${translate('Demo workspace')}</span><small class="drawer-section">${translate('Main navigation')}</small><div class="drawer-links">${items}</div><div class="drawer-bottom"><button data-action="settings">${icon('settings',20)}<span>${translate('Settings')}</span></button><button data-action="switch">${icon('logout',20)}<span>${translate('Switch role')}</span></button><div class="drawer-user"><span>${esc((person||demoNames[role]||role).slice(0,2).toUpperCase())}</span><div><strong>${esc(person||demoNames[role]||role)}</strong><small>${esc(translate(role))}</small></div></div></div></nav></div>`);
+ const items=groupedNavigation(menus[role],k=>`<button type="button" data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}>${icon(k,21)}<span>${esc(menuText(k))}</span></button>`);
+ document.body.insertAdjacentHTML('beforeend',`<div id="campus-drawer" class="drawer-shell"><button class="drawer-backdrop" data-action="closeDrawer" aria-label="${translate('Close')}"></button><nav class="drawer-panel" aria-label="${translate('Main navigation')}"><div class="drawer-top"><span class="drawer-logo">${icon('book',24)}</span><div><strong>Chanakya’s</strong><small>TNPSC Group IV</small></div><button class="drawer-close" data-action="closeDrawer" aria-label="${translate('Close')}">×</button></div><span class="drawer-demo">${translate('Demo workspace')}</span><div class="drawer-links">${items}</div><div class="drawer-bottom"><button data-action="settings">${icon('settings',20)}<span>${translate('Settings')}</span></button><button data-action="switch">${icon('logout',20)}<span>${translate('Switch role')}</span></button><div class="drawer-user"><span>${esc((person||demoNames[role]||role).slice(0,2).toUpperCase())}</span><div><strong>${esc(person||demoNames[role]||role)}</strong><small>${esc(translate(role))}</small></div></div></div></nav></div>`);
  document.body.classList.add('drawer-open');
  document.querySelector('.drawer-close')?.focus();
 }
@@ -339,7 +343,7 @@ function render(){
  const dock=active.slice(0,4);
  const actions=view==='Tests'&&role==='Faculty'&&scopedBatches().length?button('Schedule test','scheduleTest','',true):
   view==='Students'&&managesCampus()?button('Onboard student','edit','',true):view==='Batches'&&managesCampus()?button('Create batch','newBatch','',true):view==='Materials'&&canPublish()?button('Add material','publish','',true):'';
- app.innerHTML=`<div class="portal"><aside><small class="kicker">${translate("WORKSPACE")}</small><strong class="sidebar-role">${esc(translate(role))}</strong><nav aria-label="${translate("Main navigation")}">${active.map(k=>item(k)).join('')}</nav><button class="aside-switch" data-action="switch">${icon('logout',17)} ${translate('Switch role')}</button></aside>
+ app.innerHTML=`<div class="portal"><aside><small class="kicker">${translate("WORKSPACE")}</small><strong class="sidebar-role">${esc(translate(role))}</strong><nav aria-label="${translate("Main navigation")}">${groupedNavigation(active,k=>item(k))}</nav><button class="aside-switch" data-action="switch">${icon('logout',17)} ${translate('Switch role')}</button></aside>
  <div class="workarea">${view==='Home'?'':`<div class="heading"><div><small class="kicker">${esc(translate(role))} · TNPSC Group IV</small><h1>${esc(translate(pageTitle(view)))}</h1></div>${actions}</div>`}<section id="content"></section></div>
  <nav class="dock" aria-label="${translate("Mobile navigation")}">${dock.map(k=>item(k,true)).join('')}<button data-action="drawer">${icon('more')}<span>${navLocale==='ta'?'மேலும்':'More'}</span></button></nav></div>`;
  const screens={Students:studentsScreen,Batches:batchesScreen,Materials:materialsScreen,Attendance:attendanceScreen,Tests:testsScreen,Fees:feesScreen,Announcements:announcementsScreen};
@@ -871,7 +875,7 @@ function enquiryDraft(id){
  const student=findStudent(id);
  if(!managesCampus()||!student?.whatsapp||student.batch)return;
  const start=student.enquiryStart;
- const schedule=student.followUp??{interval:2,unit:'days',enabled:true};
+ const schedule=student.followUp??{interval:3,unit:'days',enabled:true};
  const gap=schedule.interval*(schedule.unit==='weeks'?7:1);
  const elapsed=start?Math.max(0,Math.floor((Date.parse(today())-Date.parse(start))/86400000)):0;
  const next=Math.max(1,Math.ceil(elapsed/gap));
@@ -881,10 +885,11 @@ function enquiryDraft(id){
    ...(data.announcements||[]).map(a=>[a.title,a.title+' — '+a.detail]),
    ...(data.achievements||[]).map(a=>[a.title,a.title+' — '+a.detail])
  ];
- const defaultMessage=data.enquiryTemplate||`Hi ${student.name}, thank you for enquiring about Chanakya’s IAS Academy. Reply here if you’d like help with admission or batch details.`;
+ const defaultMessage=schedule.message||data.enquiryTemplate||`Hi ${student.name}, thank you for enquiring about Chanakya’s IAS Academy. Reply here if you’d like help with admission or batch details.`;
  const links=message=>message.trim()?whatsappLink(student,message):'';
- sheet(student.name,`<p>${translate('Admission follow-up')}</p>${button('Edit follow-up schedule','scheduleEnquiry',id)}
-   ${dates.length?`<details><summary>${translate('Next follow-up dates')}</summary><p>${dates.map(day=>dateText(day)).join(' · ')}</p></details>`:''}
+ sheet(student.name,`<p>${translate('Admission follow-up')}</p><p class="meta">Demo only · Schedules are saved in this browser. No messages are sent automatically.</p>
+   <div class="schedule-summary"><span class="badge">${schedule.enabled?'Scheduled · demo':'Paused'}</span><p>Every ${schedule.interval} ${esc(schedule.unit)} · ${esc(schedule.time||'10:00')} IST</p></div>${button('Edit follow-up schedule','scheduleEnquiry',id)}
+   ${dates.length?`<section class="schedule-summary"><strong>${translate('Next follow-up dates')}</strong><ol>${dates.map(day=>`<li>${dateText(day)} · ${esc(schedule.time||'10:00')} IST</li>`).join('')}</ol></section>`:''}
    ${choices.length?`<label>${translate('Academy updates')}<select id="enquiryUpdate">${options([['','Choose an update'],...choices.map(([title],i)=>[String(i),title])])}</select></label>`:''}
    <label>${translate('WhatsApp message or brochure link')}<textarea id="enquiryMessage" rows="5" maxlength="1800">${esc(defaultMessage)}</textarea></label>
    <div id="enquiryLink">${links(defaultMessage)}</div>`);
@@ -900,23 +905,24 @@ function enquiryDraft(id){
 function scheduleEnquiry(id) {
   const student=findStudent(id);
   if(!managesCampus()||!student||student.batch)return;
-  const current=student.followUp??{interval:2,unit:'days',enabled:true};
+  const current=student.followUp??{interval:3,unit:'days',enabled:true};
   if(dialog.open)dialog.close();
-  const fields=`<label><input name="enabled" type="checkbox" ${current.enabled?'checked':''}> ${translate('Enable follow-up')}</label>
+  const fields=`<p class="meta">Demo schedule · No automatic WhatsApp delivery</p><p><strong>${esc(student.name)}</strong> · ${esc(student.whatsapp||student.phone)}</p><label><input name="enabled" type="checkbox" ${current.enabled?'checked':''}> ${translate('Enable follow-up')} (uncheck to pause)</label>
+    ${textField('Schedule start date','start',student.enquiryStart||today(),'type="date"')}
+    ${textField('Send time (IST)','time',current.time||'10:00','type="time"')}
     ${textField('Repeat every','interval',current.interval,'type="number" min="1" max="365" step="1"')}
     <label>${translate('Interval unit')}<select name="unit">${options([['days','Days'],['weeks','Weeks']],current.unit)}</select></label>
-    <label>${translate('Default message for enquiries')}<textarea name="template" rows="4" maxlength="1200">${esc(data.enquiryTemplate)}</textarea></label>`;
+    <label>${translate('WhatsApp message or brochure link')}<textarea name="template" rows="4" maxlength="1200">${esc(current.message||data.enquiryTemplate||`Hi ${student.name}, thank you for enquiring about Chanakya’s IAS Academy. Contact us for admission and batch details.`)}</textarea></label><p class="meta">First follow-up occurs one repeat interval after the start date. Scheduling stops once the enquiry is admitted.</p>`;
   modal('Edit follow-up schedule',fields,'Save record',fd=>{
     const interval=Number(requiredText(fd,'interval')), unit=String(fd.get('unit'));
     if(!Number.isInteger(interval)||interval<1||interval>365||!['days','weeks'].includes(unit))throw Error('Choose a valid repeat interval.');
     save(next=>{
       const record=next.students.find(entry=>entry.id===id);
       if(!record||record.batch)throw Error('This enquiry is already admitted.');
-      record.followUp={interval,unit,enabled:fd.get('enabled')==='on'};
-      record.enquiryStart=record.enquiryStart||today();
-      next.enquiryTemplate=String(fd.get('template')||'').trim();
+      record.followUp={interval,unit,enabled:fd.get('enabled')==='on',time:requiredText(fd,'time'),message:requiredText(fd,'template')};
+      record.enquiryStart=requiredText(fd,'start');
     });
-    tell('Follow-up schedule saved');
+    tell('Demo schedule saved — no messages sent');
   });
 }
 
