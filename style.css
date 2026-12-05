@@ -118,3 +118,27 @@ dialog:has(.pdf-preview){width:min(960px,95vw)}
 .pdf-preview .button{justify-self:start}
 dialog textarea{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;resize:vertical}
 @media(max-width:760px){dialog:has(.pdf-preview){width:100%}.pdf-preview object{height:55dvh}td>button+button{margin-inline-start:0;margin-block-start:6px}}
+
+dialog fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+dialog label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+dialog input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+  margin: 0;
+  accent-color: var(--green);
+}
+dialog details > summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
