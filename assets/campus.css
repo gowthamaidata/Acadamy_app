@@ -674,3 +674,75 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
  .arrive .tick {stroke-dasharray:26;animation:checkmark .7s .2s ease-out backwards}
  .arrive .pencil {animation:write .55s ease-in-out 2}
 }
+
+/* Soft framing, a quiet reading surface and motion confined to the artwork. */
+:root {--radius:22px;--lift:0 7px 26px #2e382812}
+header {border-bottom:0}
+.access-art {border-radius:38px 45% 38px 38px / 38px 34% 38px 38px;box-shadow:var(--lift)}
+.access-art:after {border-radius:inherit;border-color:#fff0b683}
+@media(min-width:761px){
+ .access-shell {padding:6px 0 26px 2vw}
+ .access-art {min-height:0}
+ .access-panel {padding-block:24px}
+}
+.role-choice {border-radius:23px;background:var(--surface);box-shadow:0 3px 12px #3c352108}
+.role-choice[aria-pressed=true] {box-shadow:0 7px 18px #0e412420}
+.role-choice:nth-child(n) .role-icon {background:var(--soft);border-radius:50%;width:42px;height:42px;place-items:center}
+.role-choice[aria-pressed=true] .role-icon {background:#ffffff17}
+.role-icon svg {width:24px;height:24px}
+button.primary,.enter-workspace,.updates-heading button,.row-actions .button,.row-actions button {border-radius:32px}
+input:not([type=checkbox],[type=radio]),select,textarea {border-radius:15px}
+.portal aside nav button,.portal .aside-switch {border-radius:22px;min-height:44px}
+.portal aside button[aria-current=page],.portal .dock button[aria-current=page] {background:#fff2c71c;color:#ffde9e}
+.portal aside button:after,.portal .dock button[aria-current=page]:before {display:none}
+.portal aside {padding-block:6px;border-radius:28px;margin:0 2vw;padding-inline:max(12px,calc(var(--gutter) - 2vw));box-shadow:var(--lift)}
+.portal aside nav {row-gap:4px}
+.welcome {margin-top:16px;padding-inline:clamp(20px,3vw,46px)}
+.civic {inset:0;border-radius:32px}
+.civic:after {background:linear-gradient(to top,#1e231309,transparent 25%)}
+.updates-heading,.dashboard .section-cap,.block-title,.workarea>.heading {border:0;padding-bottom:0}
+.dashboard .section-cap,.updates-heading {min-height:43px}
+.dashboard .attention>.task {border:0;border-radius:23px;padding-inline:12px}
+.dashboard .attention>.task:has(.Materials) {border-radius:25px}
+.update-banner,.quiet-board,.tabs + #results article.row {border-radius:25px;box-shadow:var(--lift);border-color:color-mix(in srgb,var(--rule) 52%,transparent)}
+.update-banner:before {display:none}
+.update-banner .issue-art,.quiet-board>svg {border:0;border-radius:50%;outline:none;transform:none;width:50px;height:50px}
+.issue-art:before {display:none}
+.dashboard .summary-card {border:0;border-radius:22px;background:var(--soft);padding-inline:18px}
+.dashboard-grid .surface {border-radius:22px}
+.drawer-panel {border-radius:0 26px 26px 0}
+@media(max-width:760px){
+ .access-art {margin-inline:auto;width:94%;border-radius:24px 24px 60px 24px}
+ .role-choice {border-radius:19px}
+ .role-choice:nth-child(n) .role-icon {width:32px;height:32px}
+ .role-icon svg {width:20px;height:20px}
+ .portal .dock {border-radius:24px 24px 0 0;box-shadow:0 -5px 21px #13291b16}
+ .portal .dock button {border-radius:17px}
+ .welcome {margin:5px 0 0;padding:17px 14px 105px}
+ .civic {border-radius:23px}
+ .update-banner .issue-art {width:33px;height:33px}
+ .dashboard .summary-card {padding-inline:12px}
+ .dashboard .attention>.task {padding-inline:6px}
+ .dashboard .section-cap,.updates-heading {min-height:32px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes settle {0%{transform:scale(.72) rotate(-14deg)} 65%{transform:scale(1.12)}}
+ @keyframes glint {0%,12%{transform:translateX(-130%)} 60%,100%{transform:translateX(130%)}}
+ @keyframes drift-light {from{opacity:.15;transform:translate(-6%,4%)} to{opacity:.85;transform:translate(9%,-8%)}}
+ @keyframes book-lift {50%{translate:0 -5px;rotate:2deg}}
+ @keyframes dust {0%{opacity:0;translate:-7px 26px} 40%,65%{opacity:.85} 100%{opacity:0;translate:26px -46px}}
+ .role-choice[aria-pressed=true] .role-icon,.portal :is(aside,.dock) button[aria-current=page] svg,.tabs button[aria-pressed=true] {animation:settle .44s var(--ease)}
+ .enter-workspace {position:relative;overflow:hidden}
+ .enter-workspace:after {content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(110deg,transparent 37%,#fff3,transparent 62%);animation:glint 2.2s ease-out both}
+ .task:has(.Materials):after {animation:book-lift 5s ease-in-out infinite}
+ .access-art:before {content:"";position:absolute;z-index:1;left:33%;top:45%;border-radius:50%;width:4px;height:4px;background:#fff6ba;box-shadow:38px 20px 2px #ffdf88,65px -35px 1px #fff4bf,-22px 37px 1px #ffe18d,15vw 25px 2px #fff8db,8vw 7vh 2px #ffdc7a;animation:dust 6s ease-in-out infinite -2s}
+ .civic:after {background:radial-gradient(ellipse at 68% 29%,#fff2b055,transparent 41%);animation:drift-light 7s ease-in-out alternate infinite}
+ :is([data-sky=night],[data-theme=dark] #app) .civic:after {background:radial-gradient(ellipse at 77% 55%,#ffcf701f,transparent 32%)}
+ .portal aside nav button,.portal .dock button,.task,.resource,.role-choice {transition:background-color .22s,box-shadow .25s,transform .28s var(--ease)}
+ .portal .dock button:active,.tabs button:active {transform:scale(.94)}
+ @media(hover:hover){
+  .portal aside button:not([aria-current]):hover {background:#ffffff12}
+  .dashboard .attention>.task:not(:has(.Materials)):hover {background:var(--soft);transform:translateX(3px)}
+  .resource:hover,.role-choice:hover {box-shadow:0 10px 24px #183e321a;transform:translateY(-3px)}
+ }
+}
