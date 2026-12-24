@@ -8,7 +8,7 @@
 :root {
   --serif:Georgia,"Liberation Serif","Noto Sans Tamil",serif;
   --gutter:max(4.8vw, (100vw - 1270px) / 2);
-  --radius:9px;
+  --radius:18px;
   --forest:#143f36;
   --rule:#d5c6aa;
   --brass:#efba64;
@@ -32,7 +32,7 @@ body,input,select,textarea,button,.button {font-family:Outfit,"Noto Sans Tamil",
 body {font-size:16px;line-height:1.5}
 body:has(dialog[open]) {overflow:hidden}
 ::selection {background:#ffda91;color:#173e33}
-button,.button {border-radius:7px;font-weight:550}
+button,.button {border-radius:14px;font-weight:550}
 button.primary,.enter-workspace {font-weight:580;background:var(--violet);color:white}
 button.primary:hover,.enter-workspace:hover {background:color-mix(in srgb,var(--violet),#180800 14%);color:white}
 html[data-theme=dark] :is(button.primary,.enter-workspace) {color:#1b2d28}
@@ -60,7 +60,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
   position:relative;min-width:0;overflow:hidden;min-height:100%;
   background:#574b32 url(aspirant.webp) 50% 65% / cover no-repeat;
 }
-.access-art:after {content:"";position:absolute;inset:14px;border:1px solid #ffe1a669;pointer-events:none}
+.access-art:after {content:"";position:absolute;inset:14px;border-radius:20px;border:1px solid #ffe1a669;pointer-events:none}
 .sunlight {
   position:absolute;inset:-20%;pointer-events:none;
   background:linear-gradient(123deg,transparent 38%,#ffedc019 43%,transparent 46%,#ffe0a347 48%,transparent 59%);
@@ -74,7 +74,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .access-panel .sub {font-size:16px;margin:0;color:var(--muted)}
 .role-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:31px 0 22px}
 .role-choice {
-  min-width:0;position:relative;padding:18px;gap:13px;border-radius:8px;
+  min-width:0;position:relative;padding:18px;gap:13px;border-radius:16px;
   border-color:var(--rule);background:transparent;align-items:flex-start;justify-content:start;
 }
 .role-choice i {height:19px;width:19px;top:16px;right:15px;border-color:var(--rule)}
@@ -86,7 +86,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .role-choice[aria-pressed=true] small {color:#ece6d7}
 .role-choice[aria-pressed=true] .role-icon {color:#ffdb99}
 .role-choice[aria-pressed=true] i {background:var(--brass);color:#153427;border-color:transparent}
-.enter-workspace {min-height:54px;font-size:17px;border-radius:7px}
+.enter-workspace {min-height:54px;font-size:17px;border-radius:14px}
 .demo-person,.device-note {color:var(--muted);font-size:14px}
 .device-note {justify-content:center;margin:8px 0 0;font-size:13px}
 .access-course {justify-content:center;color:var(--muted);margin:22px 0 0;font-weight:450}
@@ -158,11 +158,11 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .dashboard .section-cap {display:flex;align-items:center;min-height:56px}
 .update-banner,.quiet-board {
   position:relative;isolation:isolate;padding:23px 26px 26px;align-items:center;
-  display:flex;gap:20px;min-width:0;border-radius:3px;
+  display:flex;gap:20px;min-width:0;border-radius:20px;overflow:hidden;
   background:var(--surface);border:1px solid var(--rule);
-  box-shadow:0 3px var(--soft),0 4px var(--rule),0 10px 24px #5b38240a;
+  box-shadow:0 6px 22px #5b382410;
 }
-.update-banner:before {content:"";position:absolute;inset:-1px auto -1px -1px;width:4px;background:var(--violet)}
+.update-banner:before {content:"";position:absolute;inset:16px auto 16px 0;width:4px;border-radius:4px;background:var(--violet)}
 .update-banner .issue-art,.quiet-board>svg {
   color:var(--violet-ink);background:var(--lav);width:59px;height:68px;
   border:1px dashed currentColor;outline:4px solid var(--lav);display:grid;place-items:center;
@@ -185,7 +185,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .dashboard .task small {font-size:14px;font-weight:400;margin-top:2px}
 [data-role=Student] .attention .task:has(.Materials),[data-role=Faculty] .attention .task:has(.Materials) {
   position:relative;isolation:isolate;padding:23px 33% 23px 21px;margin-top:17px;
-  color:#fff7e0;background:#194b40;border-radius:7px;min-height:126px;
+  color:#fff7e0;background:#194b40;border-radius:14px;min-height:126px;
 }
 .task:has(.Materials) .task-icon {display:none}
 .task:has(.Materials) small {color:#d6e8de}
@@ -218,7 +218,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 }
 .summary-top {grid-area:title;justify-content:flex-start;flex-wrap:wrap}
 .summary-top h2 {font-size:17px;font-weight:600}
-.summary-card .day-pick select {border-radius:8px;font-size:14px;background:var(--soft);color:var(--ink);border-color:var(--line)}
+.summary-card .day-pick select {border-radius:16px;font-size:14px;background:var(--soft);color:var(--ink);border-color:var(--line)}
 .summary-card .summary-line {grid-area:line;margin:5px 0 0;font-size:14px;color:var(--muted)}
 .attendance-metric {grid-area:metric;gap:12px;margin:0}
 .summary-card .donut {width:47px;height:47px;background:conic-gradient(var(--green) var(--percent),var(--line) 0)}
@@ -252,7 +252,7 @@ input[type=checkbox] {accent-color:var(--violet)}
 button.info-tip {width:34px;height:34px}
 button.info-tip::after {inset:0}
 .statline {gap:10px;margin-bottom:18px}
-.statline span {padding:7px 13px;border-radius:8px;background:var(--lav);font-weight:550;font-variant-numeric:tabular-nums}
+.statline span {padding:7px 13px;border-radius:16px;background:var(--lav);font-weight:550;font-variant-numeric:tabular-nums}
 .statline span:nth-child(2) {background:var(--mint);color:var(--green)}
 .statline span:nth-child(3) {background:var(--amber);color:var(--gold)}
 th {font-size:14px;background:var(--soft);font-weight:600}
@@ -273,7 +273,7 @@ td[colspan] {color:var(--muted)}
 .trend-day[aria-pressed=true] b {background:var(--violet)}
 .communications {display:grid;gap:14px}
 .communications .meta {margin:0 0 5px}
-dialog {border-radius:9px;box-shadow:0 18px 90px #0a192c45;overscroll-behavior:contain}
+dialog {border-radius:21px;box-shadow:0 18px 90px #0a192c45;overscroll-behavior:contain}
 dialog::backdrop {background:#0b1d32a6;backdrop-filter:blur(3px)}
 dialog h2 {letter-spacing:-.025em}
 dialog:has(.admission) {width:min(700px,94vw);max-width:94vw}
@@ -321,29 +321,21 @@ tr:nth-child(3n) .record-person>span {background:var(--lav);color:var(--violet)}
 [data-view=Fees] :is(th,td):first-child {padding-left:15px}
 #content .tabs:has([data-action="category"]) {padding:0;border-bottom:1px solid var(--rule);gap:18px;margin-bottom:22px}
 .tabs button[data-action=category] {
-  background:none;color:var(--muted);border:0;border-radius:0;border-bottom:3px solid transparent;
-  font-weight:500;padding:10px 4px;font-size:16px;
+  background:var(--soft);color:var(--ink);border:0;border-radius:22px;
+  font-weight:500;padding:10px 15px;font-size:16px;
 }
-.tabs button[data-action=category][aria-pressed=true] {border-color:currentColor;background:none;color:var(--violet-ink)}
+.tabs button[data-action=category][aria-pressed=true] {background:#195749;color:#fff}
 .tabs button[data-action=category]:focus-visible {outline-offset:-3px}
 .tabs:has([data-action=category]) + #results {grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px}
 .tabs + #results article.row {
   grid-template-columns:minmax(0,1fr);gap:20px;padding:24px;
-  border:1px solid var(--rule);border-radius:8px;align-content:space-between;
-  box-shadow:0 4px 0 var(--soft),0 5px 0 var(--rule);
+  border:1px solid var(--rule);border-radius:16px;align-content:space-between;
+  box-shadow:0 6px 20px #3721110c;
 }
 .resource-info {gap:23px}
-.resource-info .icon-tile {
-  flex:none;position:relative;width:76px;height:96px;font-size:24px;
-  color:#ffdd9f;background:#28554a;border-radius:3px 6px 6px 3px;
-  box-shadow:inset 6px 0 #0002,inset 8px 0 #ffffff30,0 1px #4b402b,0 4px #eadabb,0 6px #273d32,0 10px 12px -6px #181e1480;
-}
-.resource-info .icon-tile:after {content:"";position:absolute;inset:8px 7px 8px 13px;border:1px solid #f5c97f90;border-block:3px double #f5c97f99}
-.resource-info .icon-tile svg {width:30px;height:30px;margin-left:5px;stroke-width:1.45}
-.resource:nth-child(3n+2) .resource-info .icon-tile {background:#863c2b}
-.resource:nth-child(3n) .resource-info .icon-tile {background:#364560}
-.resource[data-media=video] .icon-tile {background:#633748}
-.resource[data-media=protected] .icon-tile {background:#47412d}
+.media-art {display:grid;place-items:center;position:relative;flex:none;width:84px;height:84px}
+.media-art>svg {width:100%;height:100%;filter:drop-shadow(0 5px 4px #271a1221)}
+.protected-mark {position:absolute;right:-3px;bottom:-3px;background:#223d38;color:white;border:2px solid var(--surface);border-radius:50%;padding:5px;display:grid}
 .tabs + #results article.resource h3 {font:600 24px/1.24 var(--serif);letter-spacing:-.018em}
 .resource .row-actions {border-top:1px solid var(--line);padding-top:16px}
 .resource .row-actions>* {flex:1;display:grid;place-items:center;font-size:15px;text-align:center;min-height:44px}
@@ -505,8 +497,7 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
   .tabs + #results article.row {padding:18px 15px}
   .tabs + #results article.resource h3 {font-size:21px}
   .resource-info {gap:15px}
-  .resource-info .icon-tile {height:78px;width:58px}
-  .resource-info .icon-tile svg {width:24px}
+  .media-art {height:60px;width:60px}
   .resource .row-actions>* {font-size:14px;padding:8px;min-width:min(125px,100%)}
   .tabs button[data-action=category] {font-size:15px}
   .segments {width:100%;gap:5px}
@@ -561,18 +552,46 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference) {
   @keyframes greet {from {opacity:.4;transform:translateY(8px)}}
   @keyframes daylight {from {transform:translateX(-18%);opacity:0} 52% {opacity:1} to {transform:translateX(5%);opacity:0}}
-  @keyframes flight {from {opacity:0;transform:translate(-90%,60%)} 60% {opacity:1;transform:translate(-12%,4%)}}
   @keyframes press-ink {from {opacity:0;transform:scale(1.32) rotate(-16deg)}}
   @keyframes drawer-in {from {opacity:.35;transform:translateX(-30%)}}
   @keyframes underline {from {transform:scaleX(0)}}
   .arrive .access-panel,.arrive .workarea>.heading,.arrive .welcome h1,dialog[open] {animation:greet .4s var(--ease)}
-  .sunlight {opacity:0}
-  .arrive .sunlight {animation:daylight 3.5s ease-out}
-  .arrive .swifts {animation:flight 3.4s var(--ease)}
+  @keyframes breeze {
+    0% {opacity:0;transform:translate(-4vw,-5vh) rotate(20deg)}
+    10%,70% {opacity:.94}
+    27% {transform:translate(6vw,7vh) rotate(120deg) scaleY(.6)}
+    54% {transform:translate(1vw,14vh) rotate(210deg)}
+    80% {transform:translate(9vw,23vh) rotate(320deg) scaleY(.5)}
+    100% {opacity:0;transform:translate(6vw,31vh) rotate(400deg)}
+  }
+  .leaf {position:absolute;left:34%;top:13%;width:16px;height:9px;border-radius:100% 0;background:linear-gradient(155deg,#f9d275 48%,#ad601b 52%);animation:breeze 8s ease-in-out infinite;pointer-events:none}
+  .leaf:nth-of-type(2) {left:52%;top:7%;animation-duration:11s;animation-delay:-5s;width:12px}
+  .leaf:nth-of-type(3) {left:23%;top:20%;animation-delay:-2s;animation-duration:9s;background:#c89036}
+  @keyframes coast {
+    0% {transform:translate(-105%,55%) scale(.7);opacity:0}
+    12%,84% {opacity:1}
+    50% {transform:translate(0,-6%)}
+    100% {transform:translate(115%,26%) scale(.85);opacity:0}
+  }
+  @keyframes beat {0%,32%,100% {transform:scaleY(1)} 8%,24% {transform:scaleY(-.52)} 16% {transform:scaleY(.88)}}
+  .swifts {animation:coast 13s linear infinite -3s}
+  .swifts path {transform-box:fill-box;transform-origin:bottom center;animation:beat 3.4s ease-in-out infinite;vector-effect:non-scaling-stroke}
+  .swifts path:nth-child(2) {animation-delay:-1.1s}
+  .swifts path:nth-child(3) {animation-delay:-2.4s}
+  .sunlight {animation:daylight 9s ease-in-out infinite alternate -2s}
+  @keyframes seek {from {transform:translateX(-15px)} to {transform:translateX(24px)}}
+  @keyframes write {50% {transform:translate(-8px,2px)}}
+  @keyframes checkmark {from {stroke-dashoffset:26} to {stroke-dashoffset:0}}
+  .resource:is(:hover,:focus-within,:active) .scrubber {animation:seek 1.5s var(--ease) both}
+  .resource:is(:hover,:focus-within,:active) .pencil {animation:write .48s ease-in-out 2}
+  .resource:is(:hover,:focus-within,:active) .tick {stroke-dasharray:26;animation:checkmark .5s ease-out}
+  .resource:focus-within .media-art {transform:translateY(-3px)}
+  .arrive .resource {animation:greet .42s var(--ease) backwards}
+  .arrive .resource:nth-child(even) {animation-delay:.07s}
   .arrive .issue-art {animation:press-ink .34s .15s var(--ease) both}
   .drawer-panel {animation:drawer-in .25s var(--ease)}
   .portal aside button[aria-current=page]:after,.portal .dock button[aria-current=page]:before {animation:underline .32s var(--ease)}
-  .portal aside button:after,.role-choice,.resource-info .icon-tile,.task>svg,.enter-workspace svg,.task:after {
+  .portal aside button:after,.role-choice,.media-art,.task>svg,.enter-workspace svg,.task:after {
     transition:transform .27s var(--ease),background-color .16s,color .16s;
   }
   :is(.role-choice,.enter-workspace,.segments button,.task,button.primary):active {transform:scale(.985)}
@@ -581,7 +600,7 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
     .task:hover>svg,.enter-workspace:hover svg {transform:translateX(4px)}
     .task:hover:after {transform:translateY(-3px) rotate(2deg)}
     .role-choice:not([aria-pressed=true]):hover {transform:translateY(-2px)}
-    .resource:hover .icon-tile {transform:translateY(-4px) rotate(-4deg)}
+    .resource:hover .media-art {transform:translateY(-4px) rotate(-4deg)}
   }
 }
 @media(prefers-reduced-motion:reduce) {

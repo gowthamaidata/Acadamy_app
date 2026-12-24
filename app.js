@@ -172,7 +172,7 @@ function loginScreen(){
  const chooser=loginChoice==='Faculty'?`<label>${translate("Faculty member")}<select id="loginPerson">${options(mentors.map(m=>[m,m+' · '+data.batches.filter(b=>facultyFor(b)===m).map(b=>b.name).join(', ')]))}</select></label>`:
  loginChoice==='Student'?`<label>${translate("Student")}<select id="loginPerson">${options(data.students.filter(s=>s.batch).map(s=>[s.id,s.name+' · '+s.id+' · '+batchName(s.batch)]))}</select></label>`:'';
  return `<div class="access-shell">
- <div class="access-art" aria-hidden="true"><div class="sunlight"></div></div>
+ <div class="access-art" aria-hidden="true"><div class="sunlight"></div><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i></div>
  <section class="access-panel"><div class="location">Villupuram · <span lang="ta">விழுப்புரம்</span></div>
  <h1>${translate("Welcome back.")}</h1>
  <p class="sub">${translate("Choose a workspace to enter the academy demo.")}</p>
@@ -551,12 +551,44 @@ function previewMaterial(id){
 function downloadPdf(item){
  return `<a class="button" href="${esc(item.url)}" download="${esc('Group-IV-'+item.title.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.pdf')}">${translate('Download PDF ↓')}</a>`;
 }
+const materialArt = {
+  Videos: `<rect x="5" y="13" width="70" height="54" rx="13" fill="#943e30"/>
+    <rect x="5" y="9" width="70" height="53" rx="13" fill="#c2533e"/>
+    <path d="M11 28Q29 12 62 12H18Q11 13 11 20" fill="#fff" opacity=".18"/>
+    <path d="M34 21v23l19-11.5Z" fill="#fffaf1"/>
+    <path d="M15 52h50" stroke="#fba893" stroke-width="3"/><path d="M15 52h20" stroke="white" stroke-width="3"/>
+    <circle class="scrubber" cx="35" cy="52" r="4" fill="white"/>`,
+  'Test materials': `<rect x="12" y="9" width="53" height="65" rx="9" fill="#146052"/>
+    <rect x="18" y="15" width="41" height="52" rx="4" fill="#fbfff7"/>
+    <rect x="26" y="5" width="25" height="14" rx="5" fill="#e5a849"/>
+    <path d="M36 30h14M36 42h14M36 54h9" stroke="#819d94" stroke-width="3"/>
+    <path d="M22 29l3 3 5-6M22 41l3 3 5-6M22 53l3 3 5-6" stroke="#14705f" stroke-width="2.5" fill="none"/>
+    <circle cx="60" cy="58" r="15" fill="#259579"/><path class="tick" d="M52 58l6 6 10-12" stroke="white" stroke-width="4" fill="none"/>`,
+  'Question papers': `<rect x="13" y="11" width="45" height="60" rx="6" transform="rotate(-12 35 40)" fill="#668ec7"/>
+    <rect x="22" y="8" width="45" height="59" rx="6" fill="#fbfdff" stroke="#315c91" stroke-width="2"/>
+    <path d="M31 20h14m-14 9h26M31 38h19M31 47h9" stroke="#668ec7" stroke-width="3"/>
+    <circle cx="58" cy="56" r="17" fill="#2a5796"/>
+    <path d="M52 52a6 6 0 1 1 9 5q-3 1-3 4m0 5v.1" fill="none" stroke="white" stroke-width="3.5"/>`,
+  Notes: `<g transform="rotate(-7 40 40)"><rect x="9" y="10" width="51" height="61" rx="6" fill="#ecb74e"/>
+    <path d="M9 21h51v34L45 69H9Z" fill="#fff3bf"/><path d="M45 69V55h15" fill="#e29934"/>
+    <path d="M19 31h30M19 40h23M19 49h14" stroke="#ad732e" stroke-width="3"/></g>
+    <g class="pencil"><g transform="rotate(35 55 40)"><rect x="48" y="6" width="15" height="51" rx="4" fill="#be5134"/>
+    <path d="M48 15h15v43H48Z" fill="#f3a31f"/><path d="M58 15h5v43h-5" fill="#cd701e"/>
+    <path d="M48 58h15l-7.5 14Z" fill="#dfa875"/><path d="M52 66h7l-3.5 7Z" fill="#31423d"/></g></g>`,
+  'Study Material': `<path d="M6 60V20q0-6 6-6h19l8 8h26q6 0 6 6v34Z" fill="#583b72"/>
+    <rect x="14" y="26" width="49" height="33" rx="4" fill="white"/>
+    <path d="M6 62l5-25h66l-6 26q-1 4-6 4H12q-6 0-6-5" fill="#916bab"/><path d="M24 48h20" stroke="white" stroke-width="4"/>`
+};
+function materialIcon(item) {
+  const art=materialArt[item.type] || materialArt['Study Material'];
+  return `<span class="media-art" aria-hidden="true"><svg viewBox="0 0 80 80" stroke-linecap="round" stroke-linejoin="round">${art}</svg>${item.protected?'<span class="protected-mark">'+icon('shield',16)+'</span>':''}</span>`;
+}
 function materialRows(items) {
   return items.length?[...items].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>{
     const video=m.type==='Videos';
     const actions=role==='Student'&&m.protected?protectedMaterialAction(m):video?(youtubeLink(m.url)?`<a class="button" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${translate('Watch on YouTube ↗')}</a>`:`<small class="meta">${translate('YouTube link required')}</small>`):
       (isSamplePdf(m.url)||isUploadedPdf(m.url))?button('View PDF','previewMaterial',m.id)+downloadPdf(m):'';
-    return `<article class="row resource" data-media="${video?'video':m.protected?'protected':'document'}"><div class="resource-info"><span class="icon-tile">${icon(video?'play':m.protected?'shield':'Tests',22)}</span><div><small class="tag">${esc(translate(m.type))} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div></div><div class="row-actions">${actions}</div></article>`;
+    return `<article class="row resource" data-media="${video?'video':m.protected?'protected':'document'}"><div class="resource-info">${materialIcon(m)}<div><small class="tag">${esc(translate(m.type))} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div></div><div class="row-actions">${actions}</div></article>`;
   }).join(''):empty('No materials here yet.');
 }
 function protectedMaterialAction(material) {
