@@ -8,7 +8,7 @@
 :root {
   --serif:Georgia,"Liberation Serif","Noto Sans Tamil",serif;
   --gutter:max(4.8vw, (100vw - 1270px) / 2);
-  --radius:18px;
+  --radius:10px;
   --forest:#143f36;
   --rule:#d5c6aa;
   --brass:#efba64;
@@ -32,7 +32,7 @@ body,input,select,textarea,button,.button {font-family:Outfit,"Noto Sans Tamil",
 body {font-size:16px;line-height:1.5}
 body:has(dialog[open]) {overflow:hidden}
 ::selection {background:#ffda91;color:#173e33}
-button,.button {border-radius:14px;font-weight:550}
+button,.button {border-radius:8px;font-weight:550}
 button.primary,.enter-workspace {font-weight:580;background:var(--violet);color:white}
 button.primary:hover,.enter-workspace:hover {background:color-mix(in srgb,var(--violet),#180800 14%);color:white}
 html[data-theme=dark] :is(button.primary,.enter-workspace) {color:#1b2d28}
@@ -60,7 +60,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
   position:relative;min-width:0;overflow:hidden;min-height:100%;
   background:#574b32;
 }
-.access-art:after {content:"";position:absolute;inset:14px;border-radius:20px;border:1px solid #ffe1a669;pointer-events:none}
+.access-art:after {content:"";position:absolute;inset:14px;border-radius:10px;border:1px solid #ffe1a669;pointer-events:none}
 .sunlight {
   position:absolute;inset:-20%;pointer-events:none;
   background:linear-gradient(123deg,transparent 38%,#ffedc019 43%,transparent 46%,#ffe0a347 48%,transparent 59%);
@@ -74,7 +74,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .access-panel .sub {font-size:16px;margin:0;color:var(--muted)}
 .role-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:31px 0 22px}
 .role-choice {
-  min-width:0;position:relative;padding:18px;gap:13px;border-radius:16px;
+  min-width:0;position:relative;padding:18px;gap:13px;border-radius:9px;
   border-color:var(--rule);background:transparent;align-items:flex-start;justify-content:start;
 }
 .role-choice i {height:19px;width:19px;top:16px;right:15px;border-color:var(--rule)}
@@ -86,7 +86,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .role-choice[aria-pressed=true] small {color:#ece6d7}
 .role-choice[aria-pressed=true] .role-icon {color:#ffdb99}
 .role-choice[aria-pressed=true] i {background:var(--brass);color:#153427;border-color:transparent}
-.enter-workspace {min-height:54px;font-size:17px;border-radius:14px}
+.enter-workspace {min-height:54px;font-size:17px;border-radius:8px}
 .demo-person,.device-note {color:var(--muted);font-size:14px}
 .device-note {justify-content:center;margin:8px 0 0;font-size:13px}
 .access-course {justify-content:center;color:var(--muted);margin:22px 0 0;font-weight:450}
@@ -158,7 +158,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .dashboard .section-cap {display:flex;align-items:center;min-height:56px}
 .update-banner,.quiet-board {
   position:relative;isolation:isolate;padding:23px 26px 26px;align-items:center;
-  display:flex;gap:20px;min-width:0;border-radius:20px;overflow:hidden;
+  display:flex;gap:20px;min-width:0;border-radius:10px;overflow:hidden;
   background:var(--surface);border:1px solid var(--rule);
   box-shadow:0 6px 22px #5b382410;
 }
@@ -185,7 +185,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 .dashboard .task small {font-size:14px;font-weight:400;margin-top:2px}
 [data-role=Student] .attention .task:has(.Materials),[data-role=Faculty] .attention .task:has(.Materials) {
   position:relative;isolation:isolate;padding:23px 33% 23px 21px;margin-top:17px;
-  color:#fff7e0;background:#194b40;border-radius:14px;min-height:126px;
+  color:#fff7e0;background:#194b40;border-radius:8px;min-height:126px;
 }
 .task:has(.Materials) .task-icon {display:none}
 .task:has(.Materials) small {color:#d6e8de}
@@ -218,7 +218,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 }
 .summary-top {grid-area:title;justify-content:flex-start;flex-wrap:wrap}
 .summary-top h2 {font-size:17px;font-weight:600}
-.summary-card .day-pick select {border-radius:16px;font-size:14px;background:var(--soft);color:var(--ink);border-color:var(--line)}
+.summary-card .day-pick select {border-radius:9px;font-size:14px;background:var(--soft);color:var(--ink);border-color:var(--line)}
 .summary-card .summary-line {grid-area:line;margin:5px 0 0;font-size:14px;color:var(--muted)}
 .attendance-metric {grid-area:metric;gap:12px;margin:0}
 .summary-card .donut {width:47px;height:47px;background:conic-gradient(var(--green) var(--percent),var(--line) 0)}
@@ -252,7 +252,7 @@ input[type=checkbox] {accent-color:var(--violet)}
 button.info-tip {width:34px;height:34px}
 button.info-tip::after {inset:0}
 .statline {gap:10px;margin-bottom:18px}
-.statline span {padding:7px 13px;border-radius:16px;background:var(--lav);font-weight:550;font-variant-numeric:tabular-nums}
+.statline span {padding:7px 13px;border-radius:9px;background:var(--lav);font-weight:550;font-variant-numeric:tabular-nums}
 .statline span:nth-child(2) {background:var(--mint);color:var(--green)}
 .statline span:nth-child(3) {background:var(--amber);color:var(--gold)}
 th {font-size:14px;background:var(--soft);font-weight:600}
@@ -273,7 +273,7 @@ td[colspan] {color:var(--muted)}
 .trend-day[aria-pressed=true] b {background:var(--violet)}
 .communications {display:grid;gap:14px}
 .communications .meta {margin:0 0 5px}
-dialog {border-radius:21px;box-shadow:0 18px 90px #0a192c45;overscroll-behavior:contain}
+dialog {border-radius:12px;box-shadow:0 18px 90px #0a192c45;overscroll-behavior:contain}
 dialog::backdrop {background:#0b1d32a6;backdrop-filter:blur(3px)}
 dialog h2 {letter-spacing:-.025em}
 dialog:has(.admission) {width:min(700px,94vw);max-width:94vw}
@@ -321,7 +321,7 @@ tr:nth-child(3n) .record-person>span {background:var(--lav);color:var(--violet)}
 [data-view=Fees] :is(th,td):first-child {padding-left:15px}
 #content .tabs:has([data-action="category"]) {padding:0;border-bottom:1px solid var(--rule);gap:18px;margin-bottom:22px}
 .tabs button[data-action=category] {
-  background:var(--soft);color:var(--ink);border:0;border-radius:22px;
+  background:var(--soft);color:var(--ink);border:0;border-radius:8px;
   font-weight:500;padding:10px 15px;font-size:16px;
 }
 .tabs button[data-action=category][aria-pressed=true] {background:#195749;color:#fff}
@@ -329,7 +329,7 @@ tr:nth-child(3n) .record-person>span {background:var(--lav);color:var(--violet)}
 .tabs:has([data-action=category]) + #results {grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px}
 .tabs + #results article.row {
   grid-template-columns:minmax(0,1fr);gap:20px;padding:24px;
-  border:1px solid var(--rule);border-radius:16px;align-content:space-between;
+  border:1px solid var(--rule);border-radius:9px;align-content:space-between;
   box-shadow:0 6px 20px #3721110c;
 }
 .resource-info {gap:23px}
@@ -510,7 +510,7 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
 
   .head-tools .iconbtn svg {width:19px}
   input,textarea,select {font-size:16px}
-  dialog:not(:has(.pdf-preview)) {margin:auto auto 0;max-width:100%;width:min(100%,540px);padding:21px 18px calc(20px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;max-height:91dvh}
+  dialog:not(:has(.pdf-preview)) {margin:auto auto 0;max-width:100%;width:min(100%,540px);padding:21px 18px calc(20px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0;max-height:91dvh}
   .admission-fields {grid-template-columns:minmax(0,1fr)}
   .drawer-panel {padding:14px}
   .drawer-panel .drawer-links button,.drawer-panel .drawer-bottom>button {padding:13px 12px}
@@ -675,56 +675,7 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
  .arrive .pencil {animation:write .55s ease-in-out 2}
 }
 
-/* Soft framing, a quiet reading surface and motion confined to the artwork. */
-:root {--radius:22px;--lift:0 7px 26px #2e382812}
-header {border-bottom:0}
-.access-art {border-radius:38px 45% 38px 38px / 38px 34% 38px 38px;box-shadow:var(--lift)}
-.access-art:after {border-radius:inherit;border-color:#fff0b683}
-@media(min-width:761px){
- .access-shell {padding:6px 0 26px 2vw}
- .access-art {min-height:0}
- .access-panel {padding-block:24px}
-}
-.role-choice {border-radius:23px;background:var(--surface);box-shadow:0 3px 12px #3c352108}
-.role-choice[aria-pressed=true] {box-shadow:0 7px 18px #0e412420}
-.role-choice:nth-child(n) .role-icon {background:var(--soft);border-radius:50%;width:42px;height:42px;place-items:center}
-.role-choice[aria-pressed=true] .role-icon {background:#ffffff17}
-.role-icon svg {width:24px;height:24px}
-button.primary,.enter-workspace,.updates-heading button,.row-actions .button,.row-actions button {border-radius:32px}
-input:not([type=checkbox],[type=radio]),select,textarea {border-radius:15px}
-.portal aside nav button,.portal .aside-switch {border-radius:22px;min-height:44px}
-.portal aside button[aria-current=page],.portal .dock button[aria-current=page] {background:#fff2c71c;color:#ffde9e}
-.portal aside button:after,.portal .dock button[aria-current=page]:before {display:none}
-.portal aside {padding-block:6px;border-radius:28px;margin:0 2vw;padding-inline:max(12px,calc(var(--gutter) - 2vw));box-shadow:var(--lift)}
-.portal aside nav {row-gap:4px}
-.welcome {margin-top:16px;padding-inline:clamp(20px,3vw,46px)}
-.civic {inset:0;border-radius:32px}
-.civic:after {background:linear-gradient(to top,#1e231309,transparent 25%)}
-.updates-heading,.dashboard .section-cap,.block-title,.workarea>.heading {border:0;padding-bottom:0}
-.dashboard .section-cap,.updates-heading {min-height:43px}
-.dashboard .attention>.task {border:0;border-radius:23px;padding-inline:12px}
-.dashboard .attention>.task:has(.Materials) {border-radius:25px}
-.update-banner,.quiet-board,.tabs + #results article.row {border-radius:25px;box-shadow:var(--lift);border-color:color-mix(in srgb,var(--rule) 52%,transparent)}
-.update-banner:before {display:none}
-.update-banner .issue-art,.quiet-board>svg {border:0;border-radius:50%;outline:none;transform:none;width:50px;height:50px}
-.issue-art:before {display:none}
-.dashboard .summary-card {border:0;border-radius:22px;background:var(--soft);padding-inline:18px}
-.dashboard-grid .surface {border-radius:22px}
-.drawer-panel {border-radius:0 26px 26px 0}
-@media(max-width:760px){
- .access-art {margin-inline:auto;width:94%;border-radius:24px 24px 60px 24px}
- .role-choice {border-radius:19px}
- .role-choice:nth-child(n) .role-icon {width:32px;height:32px}
- .role-icon svg {width:20px;height:20px}
- .portal .dock {border-radius:24px 24px 0 0;box-shadow:0 -5px 21px #13291b16}
- .portal .dock button {border-radius:17px}
- .welcome {margin:5px 0 0;padding:17px 14px 105px}
- .civic {border-radius:23px}
- .update-banner .issue-art {width:33px;height:33px}
- .dashboard .summary-card {padding-inline:12px}
- .dashboard .attention>.task {padding-inline:6px}
- .dashboard .section-cap,.updates-heading {min-height:32px}
-}
+/* Keep motion independent of card and navigation geometry. */
 @media(prefers-reduced-motion:no-preference){
  @keyframes settle {0%{transform:scale(.72) rotate(-14deg)} 65%{transform:scale(1.12)}}
  @keyframes glint {0%,12%{transform:translateX(-130%)} 60%,100%{transform:translateX(130%)}}
@@ -743,6 +694,6 @@ input:not([type=checkbox],[type=radio]),select,textarea {border-radius:15px}
  @media(hover:hover){
   .portal aside button:not([aria-current]):hover {background:#ffffff12}
   .dashboard .attention>.task:not(:has(.Materials)):hover {background:var(--soft);transform:translateX(3px)}
-  .resource:hover,.role-choice:hover {box-shadow:0 10px 24px #183e321a;transform:translateY(-3px)}
+  .resource:hover,.role-choice:hover {box-shadow:0 10px 24px #183e321a;transform:translateY(-2px)}
  }
 }
