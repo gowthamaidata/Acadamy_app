@@ -58,7 +58,7 @@ header {height:72px;background:var(--bg);border-bottom:1px solid var(--line)}
 }
 .access-art {
   position:relative;min-width:0;overflow:hidden;min-height:100%;
-  background:#574b32 url(aspirant.webp) 50% 65% / cover no-repeat;
+  background:#574b32;
 }
 .access-art:after {content:"";position:absolute;inset:14px;border-radius:20px;border:1px solid #ffe1a669;pointer-events:none}
 .sunlight {
@@ -384,7 +384,7 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
   .portal aside nav button,.portal aside .aside-switch {flex-direction:column;justify-content:center;gap:5px;padding:9px 7px}
   .access-panel {width:88%}
   .access-shell {grid-template-columns:45fr 55fr}
-  .civic:before {mask-image:linear-gradient(to right,transparent 12%,black 48%)}
+  .civic:before,.lights {mask-image:linear-gradient(to right,transparent 12%,black 48%)}
   .welcome h1 {max-width:48%}
 }
 
@@ -452,7 +452,7 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
   .workarea>.heading .kicker {font-size:13px}
   .dashboard,.dashboard-grid {grid-template-columns:minmax(0,1fr);gap:23px}
   .welcome {display:block;align-content:start;padding:18px 0 104px;min-height:clamp(227px,49vw,282px);margin-bottom:-13px}
-  .civic:before {width:100%;height:auto;mask-image:linear-gradient(transparent,black 26%)}
+  .civic:before,.lights {width:100%;height:auto;mask-image:linear-gradient(transparent,black 26%)}
   .swifts {width:42px;right:42%;top:auto;bottom:25%}
   .welcome .kicker {font-size:13px;letter-spacing:0}
   .welcome h1 {font-size:clamp(31px,8.6vw,42px);max-width:100%;margin:6px 0 10px;text-wrap:pretty}
@@ -539,7 +539,7 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
 @media(min-width:465px) and (max-width:760px) {
   .welcome {padding-bottom:135px}
   .welcome h1 {max-width:75%}
-  .civic:before {mask-image:linear-gradient(165deg,transparent 20%,black 48%)}
+  .civic:before,.lights {mask-image:linear-gradient(165deg,transparent 20%,black 48%)}
   .swifts {bottom:30%}
 }
 @media(max-width:369px) {
@@ -606,4 +606,71 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
   button:active {transform:none!important}
+}
+
+/* Campus light and role colours */
+.study-view {--reading-room:url(aspirant.webp);position:absolute;inset:-12px;background:var(--reading-room) 50% 65% / cover no-repeat}
+.lights {position:absolute;right:0;bottom:0;aspect-ratio:3;pointer-events:none;display:none}
+@media(min-width:761px){.lights {height:100%;width:auto}}
+.lights .lamps {filter:drop-shadow(0 0 5px #ffa231);opacity:.83}
+.moon {filter:drop-shadow(0 0 13px #fff2ae)}
+[data-sky=morning] .civic {background:#f8ecd3}
+[data-sky=afternoon] .civic {background:#e4efeb}
+[data-sky=afternoon] .civic:before {background-color:#ceecff;background-blend-mode:multiply;filter:saturate(.92) brightness(1.06)}
+[data-sky=evening] .civic {background:#ffdfbf}
+[data-sky=evening] .civic:before,[data-sky=evening] .study-view {background-color:#ffbd94;background-blend-mode:multiply}
+[data-sky=evening] .lights {display:block}
+[data-sky=evening] :is(.moon,.stars) {display:none}
+[data-sky=night] .civic {background:#e1e5ef}
+[data-sky=night] .civic:before {mask-image:linear-gradient(to right,transparent 18%,#0004 34%,black 56%)}
+:is([data-sky=night],[data-theme=dark] #app) .civic:before {
+ background-color:#455879;background-blend-mode:multiply;filter:saturate(.84);
+}
+:is([data-sky=night],[data-theme=dark] #app) .lights {display:block}
+:is([data-sky=night],[data-theme=dark] #app) .lights :is(.stars,.moon) {display:block}
+:is([data-sky=night],[data-theme=dark] #app) .swifts {display:none}
+:is([data-sky=night],[data-theme=dark] #app) .study-view {
+ background-image:radial-gradient(ellipse at 20% 74%,#ffd482 0%,transparent 34%),var(--reading-room);
+ background-color:#70809a;background-blend-mode:screen,multiply;
+}
+[data-theme=dark] #app .civic {background:#142339}
+[data-theme=dark] .welcome {color:#fff2d6}
+[data-theme=dark] .welcome p {color:#f5ecd9}
+[data-role=Student] {--role:#185d50;--tint:#cbebdf}
+[data-role=Faculty] {--role:#294e79;--tint:#dce9ff}
+[data-role="Office Admin"] {--role:#883d2e;--tint:#ffddcf}
+[data-role=Correspondent] {--role:#62411a;--tint:#ffe4a7}
+.role-seal {display:inline-grid;place-items:center;flex:none;background:var(--role);color:var(--tint);width:33px;height:33px;border-radius:50%;box-shadow:0 0 0 2px var(--tint)}
+.welcome .kicker {display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--role)}
+[data-theme=dark] .welcome .kicker {color:var(--tint)}
+.dashboard .task-icon {background:var(--tint);color:var(--role)}
+.dashboard .task:has(.Materials) {background:var(--role)}
+@media(min-width:761px) and (max-width:1050px){
+ [data-sky=night] .civic:before {mask-image:linear-gradient(to right,transparent 30%,#0003 42%,black 63%)}
+}
+@media(max-width:760px){
+ .study-view {background-position:center 74%}
+ [data-sky=night] .civic:before {mask-image:linear-gradient(transparent 8%,black 37%)}
+ .role-seal {width:25px;height:25px}
+ .role-seal svg {width:15px}
+ .welcome .kicker {gap:6px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .study-view {transform:translate(var(--dx,0px),var(--dy,0px));transition:transform .65s ease-out}
+ .access-art:after {transform:translate(calc(var(--dx,0px)*-.45),calc(var(--dy,0px)*-.45));transition:transform .35s ease-out}
+ .leaf {translate:calc(var(--dx,0px)*-1.6) calc(var(--dy,0px)*-1.6);transition:translate .55s ease-out}
+ @keyframes shimmer {to {opacity:.48}}
+ .stars circle:nth-child(odd),.lamps path:nth-child(3n) {animation:shimmer 2.5s ease-in-out alternate infinite}
+ @keyframes unfold {from {transform:perspective(850px) rotateX(-33deg);opacity:.22} to {transform:perspective(850px) rotateX(0);opacity:1}}
+ @keyframes flap {from {transform:scaleY(1)} to {transform:scaleY(0)}}
+ .arrive .update-banner:first-of-type {transform-origin:top;animation:unfold .58s var(--ease)}
+ .arrive .update-banner:first-of-type:after {content:"";position:absolute;inset:0;background:var(--soft);clip-path:polygon(0 0,100% 0,50% 86%);transform-origin:top;pointer-events:none;animation:flap .48s var(--ease) forwards}
+ #app {--travel:14px}
+ #app[data-direction=back] {--travel:-14px}
+ @keyframes slide-page {from {opacity:.5;transform:translateX(var(--travel))}}
+ .arrive .workarea>#content {animation:slide-page .28s var(--ease)}
+ .arrive .workarea {overflow-x:clip}
+ .arrive .scrubber {animation:seek 1.7s ease-in-out alternate 2}
+ .arrive .tick {stroke-dasharray:26;animation:checkmark .7s .2s ease-out backwards}
+ .arrive .pencil {animation:write .55s ease-in-out 2}
 }

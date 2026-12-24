@@ -158,7 +158,46 @@ const crest = '<img src="assets/chanakya.png" alt="" width="58" height="58">';
 function brand(){
  return `<span class="brand-mark">${crest}</span><span class="brand-text">Chanakya’s <b>IAS Academy</b></span>`;
 }
+const campusClock = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',timeZone:'Asia/Kolkata',hourCycle:'h23'});
+function campusTime(){
+ const hour=Number(campusClock.format(new Date()));
+ const phase=hour<5||hour>=19?'night':hour<12?'morning':hour<17?'afternoon':'evening';
+ const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+ return {phase,greeting};
+}
+function refreshSky(){
+ const {phase,greeting}=campusTime();
+ if(app.dataset.sky===phase)return;
+ app.dataset.sky=phase;
+ const label=app.querySelector('.salutation');
+ if(label)label.textContent=translate(greeting);
+}
+setInterval(refreshSky,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSky()});
+
+// Coordinates follow the painted windows and sun in the 3:1 campus panorama.
+const campusLights=`<svg class="lights" viewBox="0 0 900 300" aria-hidden="true">
+ <circle class="moon" cx="750" cy="93" r="21" fill="#fff3ca"/>
+ <g fill="#ffcf79" class="lamps">
+ ${[[483,221],[516,218],[551,215],[571,214],[699,204],[726,203],[753,201],[779,200],[630,153],[642,153],[658,208]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M-4 8V0q4-12 8 0v8Z"/>`).join('')}
+ <path d="M616 233v-26q7-21 14 0v26Z"/>
+ </g>
+ <g class="stars" fill="#fff7da">${[[385,68],[440,40],[518,92],[596,32],[698,20],[738,49],[541,59],[473,86],[783,80],[674,13],[572,73],[505,22]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3===0?1.7:1}"/>`).join('')}</g>
+</svg>`;
+const allowDepth=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+function depthAt(x,y){
+ const scene=app.querySelector('.access-art');
+ if(!scene)return;
+ scene.style.setProperty('--dx',x+'px');
+ scene.style.setProperty('--dy',y+'px');
+}
+document.addEventListener('pointermove',e=>{
+ if(!role && allowDepth.matches && e.pointerType==='mouse')
+   depthAt((e.clientX/innerWidth-.5)*20,(e.clientY/innerHeight-.5)*14);
+});
+document.documentElement.addEventListener('pointerleave',()=>{if(!role)depthAt(0,0)});
 function setChrome(){
+ refreshSky();
  app.dataset.view=role?view:"Access";
  app.dataset.role=role || '';
  const actual=theme==='system'?(systemTheme.matches?'dark':'light'):theme;
@@ -172,7 +211,7 @@ function loginScreen(){
  const chooser=loginChoice==='Faculty'?`<label>${translate("Faculty member")}<select id="loginPerson">${options(mentors.map(m=>[m,m+' · '+data.batches.filter(b=>facultyFor(b)===m).map(b=>b.name).join(', ')]))}</select></label>`:
  loginChoice==='Student'?`<label>${translate("Student")}<select id="loginPerson">${options(data.students.filter(s=>s.batch).map(s=>[s.id,s.name+' · '+s.id+' · '+batchName(s.batch)]))}</select></label>`:'';
  return `<div class="access-shell">
- <div class="access-art" aria-hidden="true"><div class="sunlight"></div><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i></div>
+ <div class="access-art" aria-hidden="true"><div class="study-view"></div><div class="sunlight"></div><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i></div>
  <section class="access-panel"><div class="location">Villupuram · <span lang="ta">விழுப்புரம்</span></div>
  <h1>${translate("Welcome back.")}</h1>
  <p class="sub">${translate("Choose a workspace to enter the academy demo.")}</p>
@@ -259,9 +298,7 @@ function dashboard(){
  const rows=attendanceRows(day,'').filter(row=>groups.some(group=>group.id===row.batch)),stats=attendanceStats(rows);
  const counted=groups.filter(b=>data.registers?.[day]?.[b.id]).length;
  const name=role==='Student'?findStudent(person)?.name.split(' ')[0]:role==='Faculty'?person.split(' ')[0]:demoNames[role].split(' ')[0];
- const hour=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',timeZone:'Asia/Kolkata',hourCycle:'h23'}).format(new Date()));
- const period=hour<12?'morning':hour<17?'afternoon':'evening';
- const greetings=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+ const {greeting:greetings}=campusTime();
  const alerts=attendanceAlerts(day,groups);
  const scope=new Set(groups.map(b=>b.id));
  function task(name,title,detail,action,id=''){return `<button class="task" data-action="${action}" data-id="${esc(id)}"><span class="task-icon ${name}">${icon(name)}</span><span><strong>${esc(translate(title))}</strong><small>${esc(detail)}</small></span>${icon('chevron',16)}</button>`;}
@@ -294,11 +331,11 @@ function dashboard(){
  if(role==='Office Admin') tasks.unshift(task('Students',ta?'மாணவரைச் சேர்க்க':'Add a student',ta?'மாணவர் சேர்க்கை':'Admissions','edit'));
  const taskTitle=role==='Student'?'Your studies':role==='Faculty'?'Your classes':role==='Office Admin'?'Admissions':'Needs your attention';
  return `<div class="dashboard">
- <section class="welcome ${period}"><div class="civic" aria-hidden="true">
- <svg class="swifts" viewBox="0 0 100 54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+ <section class="welcome"><div class="civic" aria-hidden="true">
+ ${campusLights}<svg class="swifts" viewBox="0 0 100 54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
  <path d="M8 18q8-2 13 3 4-7 11-8"/><path d="M46 11q5-1 9 3 2-5 8-6"/><path d="M34 37q6 0 10 4 2-5 8-6"/></svg></div>
- <div class="kicker">${esc(translate(role))} <span>·</span> ${course}</div>
- <h1>${translate(greetings)}, <span>${esc(name)}.</span></h1>
+ <div class="kicker"><span class="role-seal">${icon(avatarIcon[role],18)}</span>${esc(translate(role))} <span>·</span> ${course}</div>
+ <h1><span class="salutation">${translate(greetings)}</span>, <span>${esc(name)}.</span></h1>
  <p>${icon('calendar',16)} ${dateText(today(),true)}</p></section>
  ${academyUpdates()}
  ${tasks.length || role==="Correspondent" ? `<section class="attention"><h2 class="section-cap">${translate(taskTitle)}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>` : ""}
@@ -357,6 +394,7 @@ function navigate(pageName,batch='',day=''){
  if(!menus[role]?.includes(pageName))return;
  if(dialog.open)dialog.close();
  closeDrawer();
+ app.dataset.direction=menus[role].indexOf(pageName)<menus[role].indexOf(view)?'back':'forward';
  view=pageName;editingRegister=false;page=0;query='';status='';typeFilter='';batchFilter='';attendanceFilter='';rosterQuery='';
  if(role==='Office Admin'&&pageName==='Batches'&&batch){view=pageName='Students';}
  selectedBatch=(pageName==='Batches'||pageName==='Attendance')?batch:'';
