@@ -160,20 +160,24 @@ function brand(){
 }
 function setChrome(){
  app.dataset.view=role?view:"Access";
+ app.dataset.role=role || '';
  const actual=theme==='system'?(systemTheme.matches?'dark':'light'):theme;
  document.documentElement.lang=navLocale;
  document.documentElement.dataset.theme=actual;
- document.querySelector('meta[name=theme-color]').content=actual==='dark'?'#101f2e':'#faf9f4';
+ document.querySelector('meta[name=theme-color]').content=actual==='dark'?'#102722':'#fcf9f0';
  document.querySelector('header').innerHTML=`<div class="head-inner"><div class="brand">${role?`<button class="iconbtn mobile-only" data-action="drawer" aria-label="${translate("Open navigation")}">${icon('menu')}</button>`:''}${brand()}</div>
- <div class="head-tools">${role?`<button class="iconbtn" data-action="jump" aria-label="${translate("Search workspace")}">${icon('search')}</button>`:''}<button class="lang-quick" lang="${navLocale==='ta'?'en':'ta'}" data-action="language" data-id="${navLocale==='ta'?'en':'ta'}">${navLocale==='ta'?'EN':'தமிழ்'}</button><button class="iconbtn" data-action="theme" title="${translate('Appearance')}" aria-label="${translate(actual==='dark'?'Light':'Dark')}">${icon(actual==='dark'?'sun':'moon')}</button><button class="iconbtn" data-action="settings" title="${translate('Settings')}" aria-label="${translate('Open settings')}">${icon('settings')}</button></div></div>`;
+ <div class="head-tools">${role?`<button class="iconbtn" data-action="jump" aria-label="${translate("Search workspace")}">${icon('search')}</button>`:''}<button class="lang-quick" lang="${navLocale==='ta'?'en':'ta'}" data-action="language" data-id="${navLocale==='ta'?'en':'ta'}">${navLocale==='ta'?'EN':'தமிழ்'}</button><button class="iconbtn" data-action="theme" title="${translate('Appearance')}" aria-label="${translate(actual==='dark'?'Light':'Dark')}">${icon(actual==='dark'?'sun':'moon')}</button><button class="iconbtn" data-action="settings" title="${translate('Settings')}" aria-label="${translate('Open settings')}">${icon('settings')}</button>${role?`<span class="role-label">${icon(avatarIcon[role],18)} ${esc(translate(role))}</span>`:''}</div></div>`;
 }
 function loginScreen(){
  const chooser=loginChoice==='Faculty'?`<label>${translate("Faculty member")}<select id="loginPerson">${options(mentors.map(m=>[m,m+' · '+data.batches.filter(b=>facultyFor(b)===m).map(b=>b.name).join(', ')]))}</select></label>`:
  loginChoice==='Student'?`<label>${translate("Student")}<select id="loginPerson">${options(data.students.filter(s=>s.batch).map(s=>[s.id,s.name+' · '+s.id+' · '+batchName(s.batch)]))}</select></label>`:'';
- return `<div class="access-shell"><section class="access-art"><div class="sunlight" aria-hidden="true"></div><div class="access-art-inner"><span class="overline">VILLUPURAM · விழுப்புரம்</span><h2>Chanakya’s<br><em>IAS Academy</em></h2><p>${translate("TNPSC Group IV preparation")}</p></div></section>
- <section class="access-panel"><span class="kicker">${translate("CAMPUS ACCESS")}</span><h1>${translate("Welcome back.")}</h1><p class="sub">${translate("Choose a workspace to enter the academy demo.")}</p>
+ return `<div class="access-shell">
+ <div class="access-art" aria-hidden="true"><div class="sunlight"></div></div>
+ <section class="access-panel"><div class="location">Villupuram · <span lang="ta">விழுப்புரம்</span></div>
+ <h1>${translate("Welcome back.")}</h1>
+ <p class="sub">${translate("Choose a workspace to enter the academy demo.")}</p>
  <div class="role-choices" role="group" aria-label="${translate("Demo role")}">${accessRoles.map(r=>`<button class="role-choice" data-action="chooseRole" data-id="${r}" aria-pressed="${r===loginChoice}"><span class="role-icon">${icon(avatarIcon[r])}</span><span><strong>${translate(r)}</strong><small>${translate(roleHints[r])}</small></span><i>${r===loginChoice?icon('check',13):''}</i></button>`).join('')}</div>
- ${chooser || `<div class="demo-person">${icon('person',15)} ${esc(demoNames[loginChoice])} · ${translate('Demo account')}</div>`}<button class="enter-workspace" data-action="signin">${navLocale==='ta'?translate(loginChoice)+' · '+translate('Continue'):'Continue as '+loginChoice} ${icon('arrow',18)}</button><p class="device-note">${icon('shield',15)} ${translate("Demo records are saved in this browser.")}</p></section></div>`;
+ ${chooser || `<div class="demo-person">${icon('person',15)} ${esc(demoNames[loginChoice])} · ${translate('Demo account')}</div>`}<button class="enter-workspace" data-action="signin">${navLocale==='ta'?translate(loginChoice)+' · '+translate('Continue'):'Continue as '+loginChoice} ${icon('arrow',18)}</button><p class="access-course">${translate("TNPSC Group IV preparation")}</p><p class="device-note">${icon('shield',15)} ${translate("Demo records are saved in this browser.")}</p></section></div>`;
 }
 function dateShift(day,offset){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);}
 function dateText(day,long=false){return new Intl.DateTimeFormat(navLocale==='ta'?'ta-IN':'en-IN',{timeZone:'Asia/Kolkata',...(long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'})}).format(new Date(day+'T12:00:00Z'));}
@@ -223,7 +227,7 @@ function correspondentFollowUp(alerts){return `<section class="surface">${panelT
 function correspondentWeek(week){return `<section class="surface">${panelTitle('trend','Seven-day attendance','Select a day to explore its registers')}<div class="trend-week">${week}</div></section>`;}
 function academyAboutCard(){return `<section class="surface academy-card">${panelTitle('flag','About the academy','Chanakya’s IAS Academy · Villupuram')}<div class="academy-intro"><h3>${translate("Preparing for public service")}</h3><p>${translate("Our mission is to connect every Group IV lesson with practice and revision. Our vision is to help local aspirants enter public service with confidence.")}</p></div><div class="academy-milestones"><h3>${translate("Achievements")}</h3>${(data.achievements||[]).length?data.achievements.map(a=>`<p><b>${esc(a.title)}</b> · ${esc(a.detail)}</p>`).join(''):`<p>${translate("Group IV study collection · Notes, practice papers, tests and video lessons.")}</p>`}${button('Add achievement','achievement')}</div></section>`;}
 function noticeList(items,includeAchievements=false){
- return items.map(a=>`<article class="update-banner ${a.symbol}"><span class="icon-tile">${icon(a.symbol)}</span><div><small>${translate(a.label)}</small><h3>${esc(a.title)}</h3><p>${esc(a.detail)}</p></div></article>`).join('') || `<div class="quiet-board">${icon('bell',24)}<div><strong>${navLocale==='ta'?'புதிய அறிவிப்புகள் இல்லை':'No new announcements'}</strong><p>${translate(includeAchievements?'Class notices and academy achievements will appear here.':'Published notices will appear here and on every dashboard.')}</p></div></div>`;
+ return items.map(a=>`<article class="update-banner ${a.symbol}"><span class="issue-art" aria-hidden="true">${icon(a.symbol,28)}</span><div><small>${translate(a.label)}</small><h3>${esc(a.title)}</h3><p>${esc(a.detail)}</p></div></article>`).join('') || `<div class="quiet-board">${icon('bell',24)}<div><strong>${navLocale==='ta'?'புதிய அறிவிப்புகள் இல்லை':'No new announcements'}</strong><p>${translate(includeAchievements?'Class notices and academy achievements will appear here.':'Published notices will appear here and on every dashboard.')}</p></div></div>`;
 }
 function academyUpdates(){
  const announcements=data.announcements||[], achievements=data.achievements||[];
@@ -234,7 +238,7 @@ function academyUpdates(){
    ...achievements.map(a=>({...a,label:'Achievement',symbol:'flag'}))
  ];
  return `<section class="academy-updates" aria-label="${translate('Academy updates')}">
-   <div class="updates-heading"><h2>${icon('Announcements',22)} ${translate('Announcements')}</h2>${canAnnounce?button('Publish announcement','announcement','',true):''}</div>
+   <div class="updates-heading"><h2>${translate('Announcements')}</h2>${canAnnounce?button('Publish announcement','announcement','',true):''}</div>
    ${noticeList(items,true)}
  </section>`;
 }
@@ -290,19 +294,19 @@ function dashboard(){
  if(role==='Office Admin') tasks.unshift(task('Students',ta?'மாணவரைச் சேர்க்க':'Add a student',ta?'மாணவர் சேர்க்கை':'Admissions','edit'));
  const taskTitle=role==='Student'?'Your studies':role==='Faculty'?'Your classes':role==='Office Admin'?'Admissions':'Needs your attention';
  return `<div class="dashboard">
- <section class="welcome ${period}"><div class="civic" aria-hidden="true"><i></i>
+ <section class="welcome ${period}"><div class="civic" aria-hidden="true">
  <svg class="swifts" viewBox="0 0 100 54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
- <path d="M8 18q8-2 13 3 4-7 11-8"/><path d="M46 11q5-1 9 3 2-5 8-6"/><path d="M34 37q6 0 10 4 2-5 8-6"/></svg><img src="assets/academy.svg" alt=""></div>
+ <path d="M8 18q8-2 13 3 4-7 11-8"/><path d="M46 11q5-1 9 3 2-5 8-6"/><path d="M34 37q6 0 10 4 2-5 8-6"/></svg></div>
  <div class="kicker">${esc(translate(role))} <span>·</span> ${course}</div>
- <h1>${translate(greetings)}, ${esc(name)}.</h1>
+ <h1>${translate(greetings)}, <span>${esc(name)}.</span></h1>
  <p>${icon('calendar',16)} ${dateText(today(),true)}</p></section>
  ${academyUpdates()}
- ${tasks.length || role==="Correspondent" ? `<section class="attention"><h2 class="section-cap">${icon('spark',15)} ${translate(taskTitle)}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>` : ""}
+ ${tasks.length || role==="Correspondent" ? `<section class="attention"><h2 class="section-cap">${translate(taskTitle)}</h2>${tasks.length?tasks.join(''):`<p class="task-clear">${translate("All registers are up to date.")}</p>`}</section>` : ""}
  <section class="summary-card">
  <div class="summary-top"><h2>${icon('Attendance',18)} ${translate('Attendance')}</h2><label class="day-pick"><span class="sr-only">${translate("Dashboard date")}</span><select id="dashboardDay">${options(Array.from({length:7},(_,i)=>{const d=dateShift(today(),-i);return [d,i?dateText(d):'Today'];}),day)}</select></label></div>
  <p class="summary-line">${!stats.total?translate('Attendance will appear here when the register is marked.'):
  role==='Student'?translate(rows[0].mark):
- ta?`வருகை ${stats.present+stats.late} / ${stats.total} மாணவர்கள்`:`${stats.present+stats.late} of ${stats.total} students in class`}</p></p>
+ ta?`வருகை ${stats.present+stats.late} / ${stats.total} மாணவர்கள்`:`${stats.present+stats.late} of ${stats.total} students in class`}</p>
  <div class="attendance-metric"><div class="donut" style="--percent:${stats.rate||0}%" aria-hidden="true"><span>${icon('Attendance',26)}</span></div><div><small class="kicker">${translate("ATTENDANCE RATE")}</small><div class="metric-value">${stats.rate??'—'}${stats.rate!==null?'<small>%</small>':''}</div><div class="pills"><span class="pill present">${stats.present} ${translate('present')}</span>${stats.late?`<span class="pill late">${stats.late} ${translate('late')}</span>`:''}<span class="pill absent">${stats.absent} ${translate('absent')}</span></div></div></div>
  <div class="progress-foot"><span>${translate("Batch registers")} ${infoTip("register-help","Batches with attendance submitted for the selected date.","தேர்ந்தெடுத்த தேதிக்கு வருகைப் பதிவு சமர்ப்பித்த வகுப்புகளின் எண்ணிக்கை.")}</span><progress aria-label="${translate("Submitted batch registers")}" value="${counted}" max="${groups.length||1}"></progress><b>${counted}/${groups.length} ${translate('submitted')}</b></div></section>
  <div class="dashboard-grid ${role==='Correspondent'?'':'single'}"><section class="surface">${panelTitle('Batches',role==='Student'?'My batch':'Batch overview',dateText(day))}<div class="heat-grid">${groups.map(b=>{
@@ -366,13 +370,13 @@ function render(){
  setChrome();
  if(!role){app.innerHTML=loginScreen();return;}
  const active=menus[role];
- const item=(k,short=false)=>`<button data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}>${icon(k)}<span>${esc(short?(k==='Announcements'&&navLocale!=='ta'?'Notices':menuText(k)):navLocale==='ta'?tamil[k]:k==='Home'?'Dashboard':pageTitle(k))}</span></button>`;
+ const item=(k,short=false)=>`<button data-action="nav" data-id="${k}" ${view===k?'aria-current="page"':''}>${icon(k)}<span>${esc(short&&k==='Announcements'&&navLocale!=='ta'?'Notices':menuText(k))}</span></button>`;
  const dock=managesCampus()?['Home','Announcements','Students','Attendance']:active.slice(0,4);
  const actions=view==='Announcements'&&managesCampus()?button('Publish announcement','announcement','',true):
   view==='Tests'&&role==='Faculty'&&scopedBatches().length?button('Schedule test','scheduleTest','',true):
   view==='Students'&&managesCampus()?button('Onboard student','edit','',true):view==='Batches'&&managesCampus()?button('Create batch','newBatch','',true):view==='Materials'&&canPublish()?button('Add material','publish','',true):'';
- app.innerHTML=`<div class="portal"><aside><small class="kicker">${translate("WORKSPACE")}</small><strong class="sidebar-role">${esc(translate(role))}</strong><nav aria-label="${translate("Main navigation")}">${groupedNavigation(active,k=>item(k))}</nav><button class="aside-switch" data-action="switch">${icon('logout',17)} ${translate('Switch role')}</button></aside>
- <div class="workarea">${view==='Home'?'':`<div class="heading"><div><small class="kicker">${esc(translate(role))} · TNPSC Group IV</small><h1>${esc(translate(pageTitle(view)))}</h1></div>${actions}</div>`}<section id="content"></section></div>
+ app.innerHTML=`<div class="portal"><aside><nav aria-label="${translate("Main navigation")}">${groupedNavigation(active,k=>item(k))}</nav><button class="aside-switch" data-action="switch">${icon('logout',17)} ${translate('Switch role')}</button></aside>
+ <div class="workarea">${view==='Home'?'':`<div class="heading"><div><small class="kicker">${icon(view,17)} TNPSC Group IV</small><h1>${esc(translate(pageTitle(view)))}</h1></div>${actions}</div>`}<section id="content"></section></div>
  <nav class="dock" aria-label="${translate("Mobile navigation")}">${dock.map(k=>item(k,true)).join('')}<button data-action="drawer">${icon('more')}<span>${navLocale==='ta'?'மேலும்':'More'}</span></button></nav></div>`;
  const screens={Students:studentsScreen,Batches:batchesScreen,Materials:materialsScreen,Attendance:attendanceScreen,Tests:testsScreen,Fees:feesScreen,Announcements:announcementsScreen};
  if(view==='Home')document.querySelector('#content').innerHTML=dashboard();else screens[view]();
@@ -502,7 +506,7 @@ function studentsScreen() {
 function studentResults() {
   const matches=data.students.filter(s=>(!status || status===(s.batch?'Admitted':'Enquiry'))&&(!batchFilter || s.batch===batchFilter)&&[s.id,s.name,s.phone].some(v=>v.toLowerCase().includes(query.trim().toLowerCase())));
   page=Math.min(page,Math.max(0,Math.ceil(matches.length/12)-1));
-  document.querySelector('#results').innerHTML=matches.length?`<div class="scroll"><table><thead><tr><th>${translate("Student")}</th><th>${translate("Batch")}</th><th>${translate("Status")}</th><th>${translate("Action")}</th></tr></thead><tbody>${matches.slice(page*12,page*12+12).map(s=>`<tr><td><strong>${esc(s.name)}</strong><br><small>${esc(s.id)} · ${esc(s.phone)}</small></td><td>${esc(batchName(s.batch))}</td><td><span class="badge ${s.batch?'':'pending'}">${translate(s.batch?'Admitted':'Enquiry')}</span></td><td>${managesCampus()?button(s.batch?'Edit':'Review / admit','edit',s.id)+(!s.batch&&s.whatsapp?button('WhatsApp follow-up','enquiryDraft',s.id):''):esc(s.id)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><button data-action="prev" ${page===0?'disabled':''}>${translate("Previous")}</button><span>${page*12+1}–${Math.min(page*12+12,matches.length)} of ${matches.length}</span><button data-action="next" ${(page+1)*12>=matches.length?'disabled':''}>${translate("Next")}</button></div>`:empty('No matching students. Try another name or filter.');
+  document.querySelector('#results').innerHTML=matches.length?`<div class="scroll"><table><thead><tr><th>${translate("Student")}</th><th>${translate("Batch")}</th><th>${translate("Status")}</th><th>${translate("Action")}</th></tr></thead><tbody>${matches.slice(page*12,page*12+12).map(s=>`<tr><td><div class="record-person"><span aria-hidden="true">${esc(Array.from(s.name)[0])}</span><div><strong>${esc(s.name)}</strong><br><small>${esc(s.id)} · ${esc(s.phone)}</small></div></div></td><td>${esc(batchName(s.batch))}</td><td><span class="badge ${s.batch?'':'pending'}">${translate(s.batch?'Admitted':'Enquiry')}</span></td><td>${managesCampus()?button(s.batch?'Edit':'Review / admit','edit',s.id)+(!s.batch&&s.whatsapp?button('WhatsApp follow-up','enquiryDraft',s.id):''):esc(s.id)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><button data-action="prev" ${page===0?'disabled':''}>${translate("Previous")}</button><span>${page*12+1}–${Math.min(page*12+12,matches.length)} of ${matches.length}</span><button data-action="next" ${(page+1)*12>=matches.length?'disabled':''}>${translate("Next")}</button></div>`:empty('No matching students. Try another name or filter.');
 }
 function batchesScreen() {
   const batch=data.batches.find(b=>b.id===selectedBatch);
@@ -552,7 +556,7 @@ function materialRows(items) {
     const video=m.type==='Videos';
     const actions=role==='Student'&&m.protected?protectedMaterialAction(m):video?(youtubeLink(m.url)?`<a class="button" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${translate('Watch on YouTube ↗')}</a>`:`<small class="meta">${translate('YouTube link required')}</small>`):
       (isSamplePdf(m.url)||isUploadedPdf(m.url))?button('View PDF','previewMaterial',m.id)+downloadPdf(m):'';
-    return `<article class="row resource"><div class="resource-info"><span class="icon-tile">${icon(video?'play':m.protected?'shield':'Tests',22)}</span><div><small class="tag">${esc(translate(m.type))} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div></div><div class="row-actions">${actions}</div></article>`;
+    return `<article class="row resource" data-media="${video?'video':m.protected?'protected':'document'}"><div class="resource-info"><span class="icon-tile">${icon(video?'play':m.protected?'shield':'Tests',22)}</span><div><small class="tag">${esc(translate(m.type))} · ${esc(m.subject)}</small><h3>${esc(m.title)}</h3><p class="meta">${esc(batchName(m.batch))} · ${esc(m.date.slice(0,10))}${video?'':' · '+Math.max(1,Math.ceil(m.size/1024))+' KB'}</p></div></div><div class="row-actions">${actions}</div></article>`;
   }).join(''):empty('No materials here yet.');
 }
 function protectedMaterialAction(material) {
@@ -701,7 +705,11 @@ function feesScreen() {
       (fee?'<td>'+currency(fee.total)+'</td><td>'+currency(paid)+'</td><td>'+currency(fee.total-paid)+'</td>':'<td colspan="3">'+translate('Fee amount not set')+'</td>')+
       '<td>'+actions+'</td></tr>';
   }).join('');
-  const summary=role==='Student'?'':'<div class="statline"><span>'+translate('Total fee')+' '+currency(totals.total)+'</span><span>'+translate('Paid')+' '+currency(totals.paid)+'</span><span>'+translate('Pending')+' '+currency(totals.total-totals.paid)+'</span></div>';
+  const summary=role==='Student'?'':`<div class="statline ledger">
+    <span>${translate('Total fee')} <b>${currency(totals.total)}</b></span>
+    <span>${translate('Paid')} <b>${currency(totals.paid)}</b></span>
+    <span>${translate('Pending')} <b>${currency(totals.total-totals.paid)}</b></span>
+  </div>`;
   document.querySelector('#content').innerHTML=summary+'<div class="panel">'+controls+
     (rows?'<div class="scroll"><table><thead><tr>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table></div>':empty('No fee records here yet.'))+'</div>';
   // A colspan represents one unset fee. Index labels by logical column.
@@ -777,9 +785,9 @@ function testsScreen() {
     const action = released&&role==='Student'?button('View test','viewTest',test.id,true):'';
     const state = esc(translate(released?'Available':'Scheduled'));
     const details = [batchName(test.batch),testStartText(test.startsAt),test.teacher].map(esc).join(' · ');
-    return '<article class="row" id="test-'+esc(test.id)+'" tabindex="-1"><div><small class="tag">'+state+'</small><h3>'+esc(test.title)+'</h3><p class="meta">'+details+'</p></div><div class="row-actions">'+action+'</div></article>';
+    return '<article class="row paper" id="test-'+esc(test.id)+'" tabindex="-1"><div><small class="tag">'+state+'</small><h3>'+esc(test.title)+'</h3><p class="meta">'+details+'</p></div><div class="row-actions">'+action+'</div></article>';
   }).join('');
-  document.querySelector('#content').innerHTML = '<div class="panel">'+(rows||empty('No tests scheduled yet.'))+'</div>';
+  document.querySelector('#content').innerHTML = '<div class="panel">'+(rows||'<div class="test-empty"><span aria-hidden="true">'+icon('calendar',46)+'</span>'+empty('No tests scheduled yet.')+'</div>')+'</div>';
   const next = role==='Student'&&tests.find(test=>test.startsAt>now);
   if (next) releaseTimer = setTimeout(testsScreen,Math.min(next.startsAt-now,2147483647));
 }

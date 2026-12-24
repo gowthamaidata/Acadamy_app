@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 150" fill="none" stroke-linejoin="round">
+<defs>
+ <pattern id="pages" width="5" height="3" patternUnits="userSpaceOnUse"><path stroke="#b98d51" stroke-width=".7" d="M0 0h5"/></pattern>
+ <g id="book">
+   <path d="M18 0H158V31H18Q2 31 2 15T18 0" fill="currentColor" stroke="#192f2c" stroke-width="2"/>
+   <path d="M151 4h-92q-10 11 0 23h92q-6-11 0-23" fill="#fff1cd" stroke="#432b22"/>
+   <path d="M59 5h89v20H59z" fill="url(#pages)"/>
+   <path d="M21 2q-8 12 0 27M26 2q-8 12 0 27M44 2q-8 12 0 27" stroke="#edc47d" stroke-width="2"/>
+   <path d="M35 10l4 5-4 5-5-5z" fill="#f8cb7b"/>
+   <path d="M54 28h100" stroke="#10191b" opacity=".44"/>
+ </g>
+</defs>
+<ellipse cx="106" cy="134" rx="97" ry="7" fill="#0a231f" opacity=".3"/>
+<use href="#book" transform="translate(12 99) scale(1.13 1.1)" color="#a74323"/>
+<use href="#book" transform="translate(41 67)" color="#22544e"/>
+<use href="#book" transform="translate(24 26) rotate(5)" color="#d8983c"/>
+<path d="M131 50h15l11 38-10-5-6 8z" fill="#be4526" stroke="#733621"/>
+<g transform="translate(53 33) rotate(-11)" stroke="#422918"><path d="M1 0h97l24 5-24 6H1z" fill="#f8d596"/><path d="M1 0h96v11H1z" fill="#173532"/><path d="M10 0v11m4-11v11m73-11v11m4-11v11" stroke="#edba6e" stroke-width="2"/><path d="M108 3v5l14-3z" fill="#422918"/></g>
+</svg>
