@@ -1,0 +1,443 @@
+/* Chanakya's IAS Academy · Villupuram */
+@font-face {
+  font-family:"Noto Sans Tamil";
+  src:url(tamil.woff2) format("woff2");
+  font-weight:100 900;
+  font-display:swap;
+}
+:root {
+  --serif:Georgia,"Liberation Serif","Noto Sans Tamil",serif;
+  --navy:#102c47;
+  --brass:#f3c57a;
+  --radius:16px;
+}
+:root:not([data-theme=dark]) {
+  --bg:#f6f5f0; --surface:#fff; --soft:#f4f6f8; --ink:#152f47;
+  --muted:#536578; --line:#dce1e4; --violet:#15486b; --violet-ink:#113f60;
+  --lav:#e6eff6; --mint:#e6f5ef; --green:#19634c; --amber:#fdf3dc;
+  --gold:#885616; --blush:#fceeea; --red:#a1322b; --hero:#123954;
+  --shadow:0 2px 4px #21364705,0 6px 18px #21364704;
+}
+:root[data-theme=dark] {
+  --bg:#0d1b29; --surface:#15283a; --soft:#1c3248; --ink:#f4f5f3;
+  --muted:#b2c4d3; --line:#31495f; --violet:#f3c57a; --violet-ink:#ffda9b;
+  --lav:#2a4056; --mint:#163d3b; --green:#97e1c4; --amber:#423627;
+  --gold:#ffd28c; --blush:#482d31; --red:#ffb1a9; --hero:#1c405e; --shadow:none;
+}
+body, input, select, textarea, button, .button {font-family:Outfit,"Noto Sans Tamil",sans-serif}
+body {line-height:1.5}
+button,.button {border-radius:10px; font-weight:550}
+button.primary,.enter-workspace {font-weight:600;box-shadow:0 2px 4px #0d304719}
+button.primary:hover,.enter-workspace:hover {background:color-mix(in srgb,var(--violet),var(--ink) 15%)}
+html[data-theme=dark] :is(button.primary,.enter-workspace) {color:var(--navy)}
+:is(button,a,select,input,summary,textarea):focus-visible {
+  outline:3px solid #c08631; outline-offset:2px;
+}
+:focus-visible {scroll-margin-block:80px 100px}
+header {background:var(--surface);border-bottom:1px solid var(--line)}
+.head-inner {max-width:1590px;padding:0 clamp(16px,2vw,32px)}
+.brand {gap:9px}
+.brand-mark,.drawer-logo {width:58px;height:58px;background:none;flex:none}
+.brand-mark img,.drawer-logo img {width:100%;height:100%;object-fit:contain}
+.brand-text,.brand-text b {font-family:var(--serif);font-weight:bold;font-size:22px;letter-spacing:-.03em}
+.brand-text b {color:var(--gold)}
+.head-tools {gap:6px}
+.head-tools .iconbtn:hover,.lang-quick:hover {background:var(--soft)}
+.head-tools .lang-quick {font-size:14px;padding-inline:12px}
+
+/* Reading room */
+#app[data-view=Access] {
+  min-height:calc(100svh - 68px);
+  display:grid; place-items:center;
+  padding:clamp(22px,4vh,64px) 4vw;
+  background:radial-gradient(ellipse at 15% 5%,color-mix(in srgb,var(--amber) 65%,transparent),transparent 60%),
+             radial-gradient(ellipse at 85% 95%,var(--lav),transparent 60%);
+}
+.access-shell {
+  width:min(100%,1130px); margin:0; max-width:none;
+  grid-template-columns:1.06fr 1fr;border-radius:22px;
+  box-shadow:0 30px 68px -34px #0b233d55,0 4px 10px #12273f06;
+}
+.access-art {position:relative;isolation:isolate;overflow:hidden;background-position:68% center}
+.access-art:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,#07244410 15%,#05244008 40%,#081e32e8 100%);
+}
+.sunlight {
+  position:absolute;inset:-28% -50%;pointer-events:none;z-index:-1;mix-blend-mode:screen;
+  background:linear-gradient(122deg,transparent 35%,#ffe39e1f 40%,transparent 43%,#ffdda830 47%,#ffe4b514 49%,transparent 54%);
+}
+.access-art-inner {width:100%;padding:clamp(34px,4vw,62px)}
+.access-art .overline,.access-panel .kicker,.welcome .kicker {
+  display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.11em;
+}
+.access-art .overline {font-size:12px;color:#ffe2a9}
+.access-art .overline:before,.access-panel .kicker:before,.welcome .kicker:before {
+  content:"";width:28px;height:2px;background:var(--brass);flex-shrink:0;
+}
+.access-art h2 {
+  font:normal clamp(46px,5.3vw,74px)/1 var(--serif);
+  margin:18px 0;letter-spacing:-.043em;text-shadow:0 2px 10px #0d1e2d30;
+}
+.access-art h2 em {color:#ffdb9d;font-style:italic}
+.access-art p {margin:0;color:#fff7e6;font-size:17px}
+.access-panel {min-width:0;padding:clamp(32px,3.6vw,52px);animation:none}
+.access-panel .kicker {color:var(--gold)}
+.access-panel .kicker:before {background:currentColor}
+.access-panel h1 {font:500 clamp(38px,3.7vw,52px)/1.12 var(--serif);letter-spacing:-.04em;margin:10px 0 5px}
+.access-panel p.sub {color:var(--muted);margin:0}
+.role-choices {grid-template-columns:minmax(0,1fr);gap:8px;margin:22px 0 16px}
+.role-choice {flex-direction:row;align-items:center;gap:14px;padding:11px 40px 11px 13px;min-width:0;border-radius:12px}
+.role-choice i {inset:50% 16px auto auto;transform:translateY(-50%);width:18px;height:18px}
+.role-choice strong {font-size:16px;font-weight:620}
+.role-choice small {font-size:13px;font-weight:400}
+.role-choice[aria-pressed=true] {background:#143c5d;color:white;border-color:#143c5d;box-shadow:0 3px 8px #07244017}
+[data-theme=dark] .role-choice[aria-pressed=true] {border-color:var(--brass)}
+.role-choice[aria-pressed=true] small {color:#e0ebf4}
+.role-choice[aria-pressed=true] i,.role-choice[aria-pressed=true] .role-icon {background:var(--brass);color:var(--navy);border-color:transparent}
+.role-icon {width:40px;height:40px;border-radius:50%}
+.enter-workspace {border-radius:11px}
+.device-note,.demo-person {font-size:13px;color:var(--muted)}
+.device-note {margin-bottom:0;justify-content:center}
+#loginPerson {max-width:100%}
+
+/* Navigation and workspace */
+@media(min-width:761px) {
+  .portal {grid-template-columns:clamp(206px,17vw,245px) minmax(0,1fr)}
+}
+.portal aside {
+  padding:24px 14px 15px;border-right:0;
+  background:linear-gradient(170deg,#122f4a,#10283f 80%,#122f48);
+  color:white;scrollbar-width:thin;scrollbar-color:#35506a transparent;
+}
+.portal aside nav {margin:26px 0 22px}
+.portal aside .kicker,.portal aside .drawer-section {color:#afc6db;font-weight:500;letter-spacing:.12em}
+.portal aside .kicker {color:var(--brass)}
+.portal aside .sidebar-role {font-size:21px;font-weight:550;padding-bottom:19px;border-bottom:1px solid #ffffff20}
+.portal aside nav button,.portal aside .aside-switch {
+  width:100%;font-size:15px;line-height:1.35;padding:11px 12px;
+  font-weight:450;color:#e0eaf4;
+}
+.portal aside button:is(:hover,:focus-visible) {background:#ffffff12}
+.portal aside button[aria-current=page] {
+  background:#284965;color:#ffda9a;box-shadow:inset 3px 0 var(--brass);font-weight:600;
+}
+.portal aside button svg {flex:none}
+.portal .workarea {align-self:start;margin:0 auto;padding:24px clamp(20px,2.3vw,38px) 60px}
+.workarea>.heading {margin-bottom:22px}
+.workarea>.heading .kicker {color:var(--gold);margin-bottom:6px}
+.workarea>.heading h1 {font:600 36px/1.2 var(--serif);letter-spacing:-.035em;margin:0}
+.surface,.panel,.card,.dashboard .attention,.academy-updates,.dashboard .summary-card {
+  background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--radius);
+}
+.dashboard,.dashboard-grid {gap:18px}
+.dashboard {align-items:stretch}
+.welcome {
+  grid-column:1/-1;isolation:isolate;overflow:hidden;position:relative;
+  padding:26px 32px;min-height:162px;display:grid;align-content:center;
+  border-radius:var(--radius);color:#fff;
+  background:radial-gradient(ellipse at 84% 120%,#7e7360 0,transparent 43%),
+             linear-gradient(110deg,#112945,#1b4565);
+}
+.welcome.morning {
+  background:radial-gradient(ellipse at 80% 120%,#9d7852,transparent 48%),linear-gradient(110deg,#122e46,#2b5972);
+}
+.welcome.evening,:root[data-theme=dark] .welcome {
+  background:radial-gradient(ellipse at 85% 110%,#574857,transparent 50%),linear-gradient(110deg,#0d2239,#16345a);
+}
+:root[data-theme=dark] .welcome {box-shadow:inset 0 0 0 1px var(--line)}
+.swifts {position:absolute;width:25%;top:16%;left:1%;color:#ffe3ab}
+.welcome .kicker {font-size:12px;color:#ffdb9a;text-transform:uppercase}
+.welcome h1 {font:normal clamp(33px,3.15vw,50px)/1.15 var(--serif);letter-spacing:-.033em;margin:10px 0 7px;max-width:70%;overflow-wrap:anywhere}
+.welcome p {margin:0;display:flex;align-items:center;gap:8px;color:#e0ebf5}
+.civic {position:absolute;inset:0 3% 0 auto;width:min(36%,360px);z-index:-1;pointer-events:none}
+.civic img {position:absolute;bottom:-7%;right:0;height:105%;width:100%;object-fit:contain;object-position:bottom right}
+.civic i {
+  position:absolute;bottom:-25%;right:7%;width:58%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(ellipse,#fed69050,transparent 70%);
+}
+.academy-updates,.dashboard .attention {padding:20px 22px;align-content:start;gap:14px}
+.academy-updates {grid-column:auto;display:flex;flex-direction:column;border-top:3px solid #cd9039}
+.updates-heading h2,.dashboard .section-cap,.summary-top h2 {
+  display:flex;align-items:center;gap:9px;margin:0;letter-spacing:-.015em;
+}
+.updates-heading h2 {font-size:21px;font-weight:600}
+.updates-heading h2 svg {color:var(--gold)}
+.updates-heading button {font-size:14px;min-height:42px}
+.quiet-board {
+  display:flex;flex:1;gap:14px;align-items:center;border-radius:11px;
+  background:linear-gradient(112deg,var(--amber),color-mix(in srgb,var(--amber),var(--surface) 60%));
+  padding:20px;
+}
+.quiet-board>svg {width:42px;height:42px;padding:10px;flex:none;background:var(--surface);border-radius:50%;color:var(--gold)}
+.quiet-board strong {font-size:17px;font-weight:550}
+.quiet-board p {color:var(--muted);margin:4px 0 0}
+.update-banner {background:var(--soft);border:0;border-radius:10px;padding:16px}
+.update-banner .icon-tile {background:var(--surface);color:var(--gold)}
+.update-banner small {color:var(--gold);font-weight:600}
+.update-banner h3 {font-size:19px;font-weight:600;line-height:1.3;padding-block:3px 6px}
+.update-banner p {color:var(--muted);line-height:1.6}
+.dashboard .section-cap {font-weight:600;font-size:19px;margin-bottom:10px}
+.dashboard .section-cap svg {color:var(--gold);width:18px;height:18px}
+.attention .task {padding:11px 12px;border-radius:11px;box-shadow:none;gap:12px;width:100%}
+.attention .task small {margin-top:1px;font-weight:400}
+.task-icon {border-radius:50%}
+.heat {padding:13px;border-radius:10px}
+.block-title {margin-bottom:12px}
+.block-title h2 {font-weight:600}
+.dashboard-grid.single .heat-grid {grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+.dashboard .summary-card {
+  grid-column:1/-1;padding:14px 22px;color:var(--ink);display:grid;column-gap:20px;
+  grid-template-columns:minmax(240px,1fr) minmax(280px,1fr) minmax(185px,.7fr);align-items:center;
+  grid-template-areas:"title metric progress" "line metric progress";
+}
+.summary-top {grid-area:title;justify-content:flex-start;flex-wrap:wrap}
+.summary-top h2 {font-size:17px;font-weight:600}
+.summary-card .day-pick select {border-radius:8px;font-size:14px;background:var(--soft);color:var(--ink);border-color:var(--line)}
+.summary-card .summary-line {grid-area:line;margin:5px 0 0;font-size:14px;color:var(--muted)}
+.attendance-metric {grid-area:metric;gap:12px;margin:0}
+.summary-card .donut {width:47px;height:47px;background:conic-gradient(var(--green) var(--percent),var(--line) 0)}
+.summary-card .donut span {width:38px;height:38px;background:var(--surface);color:var(--green)}
+.donut svg {width:17px}
+.attendance-metric>div+div {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.attendance-metric .kicker {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.summary-card .metric-value,.summary-card .metric-value small {font-size:22px;letter-spacing:-.02em;color:var(--ink)}
+.summary-card .pill {border-radius:6px;font-weight:500;padding:3px 7px}
+.summary-card .pill.present {background:var(--mint);color:var(--green)}
+.summary-card .pill.absent {background:var(--blush);color:var(--red)}
+.summary-card .pill.late {background:var(--amber);color:var(--gold)}
+.summary-card .progress-foot {
+  grid-area:progress;border:0;background:none;margin:0;padding:0;color:var(--muted);
+  display:grid;grid-template-columns:1fr auto;gap:5px;font-size:13px;
+}
+.progress-foot progress {grid-column:1/-1;grid-row:2;width:100%}
+.summary-card .progress-foot progress::-webkit-progress-bar {background:var(--line)}
+.summary-card .progress-foot progress::-webkit-progress-value {background:var(--green)}
+.summary-card .progress-foot progress::-moz-progress-bar {background:var(--green)}
+
+
+/* Records, teaching and communications */
+:is(button,.button,summary,label,td,.badge,.meta,h2,h3,.row,.statline) {overflow-wrap:anywhere}
+label,input,select,textarea,fieldset,details,.row-actions,.resource-info>div {min-width:0}
+input,select,textarea {border-color:color-mix(in srgb,var(--muted) 28%,var(--line))}
+input::placeholder,textarea::placeholder {color:var(--muted);opacity:1}
+input:read-only:not([type]),input[type=text]:read-only {background:var(--soft)}
+input[type=checkbox] {accent-color:var(--violet)}
+.meta,td small {color:var(--muted);font-size:14px}
+button.info-tip {width:34px;height:34px}
+button.info-tip::after {inset:0}
+.statline {gap:10px;margin-bottom:18px}
+.statline span {padding:7px 13px;border-radius:8px;background:var(--lav);font-weight:550;font-variant-numeric:tabular-nums}
+.statline span:nth-child(2) {background:var(--mint);color:var(--green)}
+.statline span:nth-child(3) {background:var(--amber);color:var(--gold)}
+th {font-size:14px;background:var(--soft);font-weight:600}
+td,th {padding:12px}
+td {font-variant-numeric:tabular-nums}
+td button {min-height:40px;font-size:14px;color:var(--violet-ink)}
+tbody tr:hover {background:color-mix(in srgb,var(--lav) 38%,transparent)}
+[data-view=Fees] td:first-child {font-weight:600}
+td[colspan] {color:var(--muted)}
+.scroll {margin-block:16px 8px}
+.tabs button {border-radius:10px;min-height:42px}
+.tabs + #results article.row {padding:18px 20px;border-radius:14px;box-shadow:var(--shadow)}
+.resource-info {display:flex;align-items:center;gap:14px}
+.resource-info .icon-tile {width:46px;height:56px;color:var(--gold);background:var(--amber)}
+.resource-info .tag {color:var(--violet-ink);font-weight:550}
+.row h3,.card h3 {font-weight:600}
+.segments {gap:6px}
+.segments button {font-size:14px;min-height:40px;padding-inline:13px}
+.trend-day b {background:#84a7be}
+.trend-day[aria-pressed=true] b {background:var(--violet)}
+.communications {display:grid;gap:14px}
+.communications .meta {margin:0 0 5px}
+.communications .quiet-board {min-height:150px}
+.communications .update-banner {border-inline-start:3px solid #bf8837}
+dialog {border-radius:18px;box-shadow:0 18px 90px #0a192c45;overscroll-behavior:contain}
+dialog::backdrop {background:#0b1d32a6;backdrop-filter:blur(3px)}
+dialog h2 {letter-spacing:-.025em}
+dialog:has(.admission) {width:min(700px,94vw);max-width:94vw}
+dialog label {gap:6px;grid-template-columns:minmax(0,1fr)}
+dialog label:has(input[type=checkbox]) {display:flex;align-items:center}
+dialog label input,dialog label select {width:100%}
+dialog input[type=checkbox] {width:19px;height:19px}
+.admission summary {padding:12px 14px;background:var(--lav);color:var(--violet-ink);border-radius:10px;cursor:pointer}
+.admission-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.admission-fields label {margin:7px 0}
+.schedule-summary {background:var(--soft)}
+.schedule-summary ol {list-style:none;padding:0;margin-top:16px}
+.schedule-summary li {position:relative;padding:5px 0 10px 22px}
+.schedule-summary li:before {content:"";position:absolute;border-radius:50%;background:var(--gold);width:9px;height:9px;left:0;top:11px}
+.schedule-summary li:not(:last-child):after {content:"";position:absolute;top:22px;bottom:-8px;left:4px;border-left:1px solid var(--line)}
+.error:not(:empty) {border-radius:10px;background:var(--blush);color:var(--red);padding:12px 15px}
+.drawer-panel .drawer-links button,.drawer-panel .drawer-bottom>button {font-family:inherit;font-weight:500;border-radius:10px}
+.drawer-top strong {font-family:var(--serif);font-size:22px}
+html[lang=ta] body {line-height:1.65}
+html[lang=ta] .portal aside :is(button,.drawer-section,.kicker) {letter-spacing:0;line-height:1.6;font-size:14px}
+html[lang=ta] .welcome h1 {font-size:clamp(24px,2.35vw,36px)}
+html[lang=ta] .access-art h2 {line-height:1}
+html[lang=ta] .workarea>.heading h1 {font-size:28px}
+html[lang=ta] .section-cap,html[lang=ta] .updates-heading h2 {font-size:17px}
+
+/* Keep the register usable in landscape and on narrow phones */
+@media(max-width:1150px) {
+  .dashboard .summary-card {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title metric" "line metric" "progress progress";row-gap:4px}
+  .summary-card .progress-foot {margin-top:4px}
+  .summary-card .summary-line {margin-top:0}
+  .portal aside {padding:22px 11px}
+  .portal aside nav button {padding-inline:10px;font-size:14px}
+  .dashboard-grid:not(.single) .heat-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:1100px) {
+  .dashboard {grid-template-columns:minmax(0,1fr)}
+  .welcome h1 {max-width:67%}
+  .swifts {top:10%}
+  .dashboard .attention {display:block}
+  .attention .task {margin-top:6px}
+  .access-panel {padding:28px}
+  .access-shell {grid-template-columns:1fr 1.2fr}
+  .access-art-inner {padding:25px}
+  .access-art h2 {font-size:clamp(36px,5vw,54px)}
+  .resource-info .icon-tile {width:36px;height:44px}
+  .tabs + #results article.row {grid-template-columns:minmax(0,1fr)}
+  .heading button,.row-actions>* {max-width:100%}
+  td,th {padding:10px 6px}
+}
+@media(max-width:970px) {
+  :is([data-view=Fees],[data-view=Students]) .scroll {overflow:visible}
+  :is([data-view=Fees],[data-view=Students]) :is(table,tbody,td) {display:block;min-width:0}
+  :is([data-view=Fees],[data-view=Students]) thead {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  :is([data-view=Fees],[data-view=Students]) tr {display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:16px 0;border-top:1px solid var(--line)}
+  :is([data-view=Fees],[data-view=Students]) td {padding:0;border:none}
+  :is([data-view=Fees],[data-view=Students]) td:last-child {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+  :is([data-view=Fees],[data-view=Students]) td:last-child:empty {display:none}
+  td>button+button {margin:0}
+  [data-view=Students] td:nth-child(3) {grid-area:1/2}
+  :is([data-view=Fees],[data-view=Students]) td:nth-child(2) {color:var(--muted);font-size:14px;grid-column:1/-1}
+  [data-view=Fees] td:nth-child(n+3):not(:last-child) {grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}
+  [data-view=Fees] td:nth-child(5) {font-weight:600;color:var(--gold)}
+  [data-view=Fees] td:nth-child(n+3):not(:last-child,[colspan]):before {content:attr(data-label)}
+  .roster-entry,.row {flex-wrap:wrap}
+  .controls {flex-wrap:wrap}
+  .controls label {min-width:0}
+  .controls>input {flex-basis:100%}
+  .dashboard .summary-card {grid-template-areas:"title" "line" "metric" "progress";grid-template-columns:minmax(0,1fr);padding:16px;gap:10px}
+}
+@media(max-width:760px) {
+  :root {--radius:14px}
+  .head-inner {padding:0 10px}
+  .head-tools,.brand {gap:2px}
+  .head-tools .lang-quick {padding:4px 6px;font-size:13px;min-height:40px}
+  .brand-mark {width:44px;height:44px;margin-right:4px}
+  .brand-text,.brand-text b {font-size:18px}
+  .head-inner .iconbtn {width:36px;min-height:41px}
+  #app[data-view=Access] {min-height:calc(100svh - 62px);padding:16px 12px 22px;display:flex;flex-direction:column;justify-content:center}
+  .access-shell {max-width:510px;border-radius:17px}
+  .access-art {height:140px;background-position:65% 51%}
+  .access-art-inner {padding:18px}
+  .access-art h2 {font-size:clamp(26px,6.9vw,36px);margin:6px 0}
+  .access-art p {font-size:14px}
+  .access-art .overline {font-size:10px}
+  .access-panel {padding:19px}
+  .access-panel h1 {font-size:34px;margin:5px 0}
+  .access-panel p.sub {font-size:14px;line-height:1.4}
+  .role-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0 12px}
+  .role-choice {flex-direction:column;gap:5px;padding:11px;align-items:flex-start}
+  .role-icon {width:34px;height:34px}
+  .role-choice strong {font-size:15px}
+  .role-choice small {font-size:12px}
+  .role-choice i {top:13px;right:10px;transform:none}
+  .device-note {font-size:12px}
+  .portal .workarea {padding:14px clamp(12px,3.5vw,20px) calc(100px + env(safe-area-inset-bottom))}
+  .workarea>.heading h1 {font-size:30px}
+  .dashboard,.dashboard-grid {gap:13px}
+  .welcome {padding:18px;min-height:140px}
+  .welcome .kicker {font-size:10px;letter-spacing:.07em;gap:6px}
+  .welcome .kicker:before {width:16px}
+  .welcome h1 {font-size:clamp(28px,6vw,34px);margin:10px 0}
+  .civic {width:39%;right:2%;bottom:0}
+  .civic img {bottom:-3%}
+  .swifts {top:auto;bottom:50%}
+  .welcome p {font-size:13px;gap:6px}
+  .academy-updates,.dashboard .attention {padding:15px}
+  .updates-heading h2 {font-size:19px}
+  .updates-heading button {min-height:39px}
+  .quiet-board,.update-banner {padding:14px;gap:10px}
+  .quiet-board strong,.update-banner h3 {font-size:16px}
+  .quiet-board p,.update-banner p {font-size:14px}
+  .quiet-board>svg {width:34px;height:34px;padding:7px}
+  .dashboard .section-cap {font-size:17px}
+  .dashboard .attention .task {padding:10px 12px;gap:10px}
+  .surface,.panel,.card {padding:15px}
+  .summary-card .progress-foot {font-size:13px}
+  .statline {gap:6px;margin-bottom:14px}
+  .statline span {font-size:14px;padding:6px 9px}
+  .segments {width:100%;gap:5px}
+  .segments button {flex:1;padding-inline:5px;min-height:43px}
+  .tabs + #results article.row {padding:15px}
+  .resource-info {gap:10px}
+  .dock {box-shadow:0 -4px 20px #0c1e3310}
+  .portal .dock button {border-radius:10px}
+  .portal .dock button[aria-current=page] {box-shadow:inset 0 2px var(--violet)}
+  .head-tools .iconbtn svg {width:19px}
+  input,textarea,select {font-size:16px}
+  dialog:not(:has(.pdf-preview)) {margin:auto auto 0;max-width:100%;width:min(100%,540px);padding:21px 18px calc(20px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;max-height:91dvh}
+  .admission-fields {grid-template-columns:minmax(0,1fr)}
+  .drawer-panel {padding:14px}
+  .drawer-panel .drawer-links button,.drawer-panel .drawer-bottom>button {padding:13px 12px}
+  html[lang=ta] .welcome h1 {font-size:21px}
+  html[lang=ta] .workarea>.heading h1 {font-size:24px}
+  html[lang=ta] .dock button {line-height:1.5}
+}
+@media(max-width:450px) {
+  .welcome p {max-width:67%}
+  .civic {width:36%}
+  .access-art h2 br {display:block}
+  .access-art h2 em:before {content:none}
+  .access-art h2 {font-size:32px}
+  .access-art {height:158px}
+}
+@media(max-width:369px) {
+  .brand:has(.mobile-only) .brand-text {display:none}
+  .access-panel {padding:14px}
+  .role-choice {padding:9px}
+  .welcome .kicker:before {display:none}
+  .portal .dock button {font-size:10px}
+}
+
+/* Short, one-shot motion. Page transitions run on navigation only. */
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes enter-campus {from {opacity:0;transform:translateY(8px)}}
+  @keyframes flight {
+    from {opacity:0;transform:translate(-40%,60%)}
+    60% {opacity:1;transform:translate(-12%,4%)}
+  }
+  .arrive .swifts {animation:flight 2.1s ease-out both}
+  @keyframes light-sweep {from {transform:translate(-12%,-8%);opacity:0} 40% {opacity:1} to {transform:none}}
+  @keyframes sunrise {from {opacity:0;transform:translateY(40%) scale(.5)}}
+  @keyframes draw-campus {from {opacity:0;clip-path:inset(0 95% 0 0)} to {opacity:1;clip-path:inset(0)}}
+  @keyframes scale-up {from {transform:scaleY(.05)}}
+  @keyframes settle {from {transform:scale(.75)} 70% {transform:scale(1.06)}}
+  @keyframes slide {from {opacity:.4;transform:translateX(-55%)}}
+  .arrive .access-shell,.arrive .workarea,dialog[open] {animation:enter-campus .28s ease-out}
+  .arrive .sunlight {animation:light-sweep 3.6s ease-out}
+  .arrive .access-art-inner {animation:enter-campus .6s .12s both}
+  .arrive .civic i {animation:sunrise 1.5s ease-out both}
+  .arrive .civic img {animation:draw-campus 1s cubic-bezier(.17,.75,.2,1) both}
+  .arrive .academy-updates {animation:enter-campus .3s .08s both}
+  .arrive .attention {animation:enter-campus .3s .14s both}
+  .drawer-panel {animation:slide .24s cubic-bezier(.22,.75,.18,1)}
+  .trend-day b {transform-origin:bottom;animation:scale-up .48s ease-out}
+  .role-choice[aria-pressed=true] .role-icon,.segments [aria-pressed=true]:focus {animation:settle .24s ease-out}
+  .enter-workspace svg,.task>svg,.task-icon,.heat,.resource {transition:transform .2s ease-out}
+  .portal button,.role-choice {transition:background-color .16s,border-color .16s,box-shadow .16s}
+  .portal .dock button[aria-current=page] svg {animation:settle .24s ease-out}
+  :is(.role-choice,.enter-workspace,.segments button):active {transform:scale(.98)}
+  @media(hover:hover) {
+    :is(.task,.enter-workspace):hover>svg {transform:translateX(4px)}
+    .task:hover .task-icon {transform:scale(1.06)}
+    .heat:hover,.resource:hover {transform:translateY(-2px);border-color:var(--muted)}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
