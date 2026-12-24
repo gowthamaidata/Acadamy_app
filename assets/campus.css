@@ -697,3 +697,42 @@ html[lang=ta] .counts small {overflow-wrap:anywhere}
   .resource:hover,.role-choice:hover {box-shadow:0 10px 24px #183e321a;transform:translateY(-2px)}
  }
 }
+
+/* Each section owns one surface. Keep records grouped within their section. */
+.dashboard,.dashboard-grid {gap:22px}
+.dashboard>.academy-updates,.dashboard>.attention,.dashboard>.summary-card,
+.dashboard-grid>.surface,.panel.register,.statline.ledger>span:nth-child(n) {
+  min-width:0;background:var(--surface);border:1px solid var(--rule);
+  border-radius:10px;padding:clamp(16px,1.7vw,24px);box-shadow:0 4px 14px #182e2510;
+}
+.dashboard>.academy-updates,.dashboard>.attention {align-self:stretch;align-content:start}
+.dashboard :is(.updates-heading,.section-cap,.block-title) {border:0;padding-bottom:0;min-height:0}
+.dashboard .section-cap {margin-bottom:0}
+.dashboard .academy-updates {gap:16px}
+.dashboard .academy-updates :is(.update-banner,.quiet-board) {
+  padding:16px;box-shadow:none;border:0;background:var(--soft);border-radius:7px;
+}
+.dashboard .academy-updates .update-banner:before {display:none}
+.dashboard .attention>.task:last-child {border-bottom:0}
+.dashboard .attention>.task:not(:has(.Materials)) {padding-block:14px}
+.dashboard>.summary-card {padding-block:17px}
+.dashboard>.summary-card .summary-top h2 {font:600 21px var(--serif)}
+.dashboard .heat {background:var(--soft)}
+.statline.ledger,.statline.ledger:has(b) {gap:14px}
+.statline.ledger>span:nth-child(n) {padding:16px 20px;overflow-wrap:anywhere}
+.panel:not(.communications),.card,.row.paper {border-radius:10px}
+.panel:not(.communications),.card {border-color:var(--rule)}
+.row.paper {border-radius:7px}
+@media(max-width:760px){
+  .dashboard,.dashboard-grid {gap:16px}
+  .dashboard .welcome {margin-bottom:0}
+  .dashboard>.academy-updates,.dashboard>.attention,.dashboard>.summary-card,
+  .dashboard-grid>.surface,.panel.register {padding:14px}
+  .dashboard .academy-updates :is(.update-banner,.quiet-board) {padding:13px}
+  .dashboard .updates-heading {flex-wrap:wrap;gap:10px}
+  .dashboard .updates-heading button {flex:1 1 auto}
+  .dashboard .update-banner h3 {font-size:22px}
+  .dashboard .block-title {flex-wrap:wrap;gap:8px}
+  .statline.ledger:has(b) {gap:9px}
+  .statline.ledger>span:nth-child(n) {padding:12px;flex:1 1 125px}
+}
